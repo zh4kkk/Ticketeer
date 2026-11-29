@@ -97,6 +97,11 @@ function isCurrent(life: number, value: number, session: number): boolean {
 }
 
 function applyAttempt(response: AttemptResponse, preferredQuestionId?: number): void {
+  if (response.status !== AttemptStatusValue.InProgress) {
+    clearTimeoutRetry()
+    syncAfterPost = false
+    syncReason.value = null
+  }
   const previousQuestionId = preferredQuestionId ?? currentQuestion.value?.id
   attempt.value = response
   const preferredIndex = previousQuestionId
@@ -284,7 +289,7 @@ async function submit(): Promise<void> {
     applyAttempt(response, questionId)
     pendingQuestionId = null
     phase.value = 'ready'
-    syncReason.value = null
+    if (!syncAfterPost) syncReason.value = null
   } catch (e) {
     if (!isCurrent(life, value, operationSession)) return
     const uncertain =
@@ -307,7 +312,11 @@ async function submit(): Promise<void> {
       if (syncAfterPost) {
         syncAfterPost = false
         const reason = syncReason.value ?? 'background'
-        if (isCurrent(life, value, operationSession)) void synchronize(reason)
+        if (
+          isCurrent(life, value, operationSession) &&
+          attempt.value?.status === AttemptStatusValue.InProgress
+        )
+          void synchronize(reason)
       } else if (phase.value === 'submitting') {
         phase.value = 'ready'
       }
@@ -362,6 +371,11 @@ function stopTimer(): void {
   timer = undefined
 }
 
+function clearTimeoutRetry(): void {
+  if (timeoutRetryTimer) clearTimeout(timeoutRetryTimer)
+  timeoutRetryTimer = undefined
+}
+
 function handleVisibility(): void {
   now.value = Date.now()
   if (
@@ -392,8 +406,7 @@ watch(
     readId += 1
     readController?.abort()
     activeRead = null
-    clearTimeout(timeoutRetryTimer)
-    timeoutRetryTimer = undefined
+    clearTimeoutRetry()
     attempt.value = null
     currentIndex.value = 0
     selectedOption.value = null
@@ -420,7 +433,7 @@ onBeforeUnmount(() => {
   readId += 1
   readController?.abort()
   activeRead = null
-  clearTimeout(timeoutRetryTimer)
+  clearTimeoutRetry()
   stopTimer()
   document.removeEventListener('visibilitychange', handleVisibility)
 })

@@ -72,7 +72,14 @@ async function load(): Promise<void> {
   const state = routeState()
   const normalized = normalizedQuery(state)
   if (queryKey(normalized) !== queryKey(route.query as LocationQueryRaw)) {
-    await router.replace({ name: 'cashier-history', query: normalized })
+    try {
+      await router.replace({ name: 'cashier-history', query: normalized })
+    } catch (cause) {
+      if (destroyed || operation !== requestId || session !== getSessionGeneration()) return
+      error.value = cause instanceof Error ? cause.message : 'Не удалось обновить адрес страницы.'
+      loading.value = false
+      return
+    }
     if (destroyed || operation !== requestId || session !== getSessionGeneration()) return
     return
   }

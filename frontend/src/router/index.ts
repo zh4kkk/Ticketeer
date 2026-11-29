@@ -20,6 +20,17 @@ import CashierAttemptResultView from '@/views/cashier/CashierAttemptResultView.v
 import CashierProfileView from '@/views/cashier/CashierProfileView.vue'
 import CashierHistoryView from '@/views/cashier/CashierHistoryView.vue'
 import CashierStatisticsView from '@/views/cashier/CashierStatisticsView.vue'
+import AdminUsersView from '@/views/admin/AdminUsersView.vue'
+import AdminUserFormView from '@/views/admin/AdminUserFormView.vue'
+import AdminSimpleCrudView from '@/views/admin/AdminSimpleCrudView.vue'
+import AdminQuestionsView from '@/views/admin/AdminQuestionsView.vue'
+import AdminQuestionFormView from '@/views/admin/AdminQuestionFormView.vue'
+import AdminMaterialsView from '@/views/admin/AdminMaterialsView.vue'
+import AdminStatisticsView from '@/views/admin/AdminStatisticsView.vue'
+import AdminUserStatisticsView from '@/views/admin/AdminUserStatisticsView.vue'
+import AdminUserAttemptsView from '@/views/admin/AdminUserAttemptsView.vue'
+import AdminAttemptDetailView from '@/views/admin/AdminAttemptDetailView.vue'
+import AdminGroupStatisticsView from '@/views/admin/AdminGroupStatisticsView.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -70,7 +81,108 @@ const router = createRouter({
       path: '/admin',
       component: AdminLayout,
       meta: { requiresAuth: true, roles: ['Admin'] } satisfies RouteMeta,
-      children: [{ path: '', name: 'admin-home', component: AdminHomeView }],
+      children: [
+        { path: '', name: 'admin-home', component: AdminHomeView },
+        { path: 'users', name: 'admin-users', component: AdminUsersView },
+        { path: 'users/new', name: 'admin-user-new', component: AdminUserFormView },
+        { path: 'users/:id', name: 'admin-user-edit', component: AdminUserFormView },
+        {
+          path: 'groups',
+          name: 'admin-groups',
+          component: AdminSimpleCrudView,
+          meta: { entity: 'groups' },
+        },
+        {
+          path: 'groups/new',
+          name: 'admin-group-new',
+          component: AdminSimpleCrudView,
+          meta: { entity: 'groups' },
+        },
+        {
+          path: 'groups/:id',
+          name: 'admin-group-edit',
+          component: AdminSimpleCrudView,
+          meta: { entity: 'groups' },
+        },
+        {
+          path: 'topics',
+          name: 'admin-topics',
+          component: AdminSimpleCrudView,
+          meta: { entity: 'topics' },
+        },
+        {
+          path: 'topics/new',
+          name: 'admin-topic-new',
+          component: AdminSimpleCrudView,
+          meta: { entity: 'topics' },
+        },
+        {
+          path: 'topics/:id',
+          name: 'admin-topic-edit',
+          component: AdminSimpleCrudView,
+          meta: { entity: 'topics' },
+        },
+        { path: 'questions', name: 'admin-questions', component: AdminQuestionsView },
+        { path: 'questions/new', name: 'admin-question-new', component: AdminQuestionFormView },
+        { path: 'questions/:id', name: 'admin-question-edit', component: AdminQuestionFormView },
+        {
+          path: 'tickets',
+          name: 'admin-tickets',
+          component: AdminMaterialsView,
+          meta: { entity: 'tickets' },
+        },
+        {
+          path: 'tickets/new',
+          name: 'admin-ticket-new',
+          component: AdminMaterialsView,
+          meta: { entity: 'tickets' },
+        },
+        {
+          path: 'tickets/:id',
+          name: 'admin-ticket-edit',
+          component: AdminMaterialsView,
+          meta: { entity: 'tickets' },
+        },
+        {
+          path: 'exams',
+          name: 'admin-exams',
+          component: AdminMaterialsView,
+          meta: { entity: 'exams' },
+        },
+        {
+          path: 'exams/new',
+          name: 'admin-exam-new',
+          component: AdminMaterialsView,
+          meta: { entity: 'exams' },
+        },
+        {
+          path: 'exams/:id',
+          name: 'admin-exam-edit',
+          component: AdminMaterialsView,
+          meta: { entity: 'exams' },
+        },
+        { path: 'statistics', name: 'admin-statistics', component: AdminStatisticsView },
+        {
+          path: 'statistics/users/:id',
+          name: 'admin-user-statistics',
+          component: AdminUserStatisticsView,
+        },
+        {
+          path: 'statistics/users/:id/attempts',
+          name: 'admin-user-attempts',
+          component: AdminUserAttemptsView,
+        },
+        {
+          path: 'statistics/users/:userId/attempts/:attemptId',
+          name: 'admin-attempt-detail',
+          component: AdminAttemptDetailView,
+        },
+        {
+          path: 'statistics/groups/:id',
+          name: 'admin-group-statistics',
+          component: AdminGroupStatisticsView,
+        },
+      ],
     },
     { path: '/403', name: 'forbidden', component: StatusView, props: { code: 403 } },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: StatusView, props: { code: 404 } },

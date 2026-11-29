@@ -54,6 +54,36 @@ input {
 .app-input:disabled {
   background: #eef0f0;
 }
+.app-button,
+.app-button-secondary,
+.app-button-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  padding: 0.65rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app-button {
+  background: var(--rzd-red);
+  color: #fff;
+}
+.app-button:hover {
+  background: var(--rzd-dark-red);
+}
+.app-button-secondary {
+  border: 1px solid var(--rzd-line);
+  background: var(--rzd-surface);
+  color: var(--rzd-graphite);
+}
+.app-button-danger {
+  border: 1px solid #e8b7b7;
+  background: var(--semantic-danger-soft);
+  color: var(--rzd-dark-red);
+}
 .app-spinner {
   width: 1.25rem;
   height: 1.25rem;

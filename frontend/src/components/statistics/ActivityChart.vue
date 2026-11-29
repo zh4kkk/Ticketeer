@@ -44,7 +44,7 @@ function dateLabel(value: string): string {
     </div>
     <div class="max-w-full overflow-x-auto pb-2">
       <div
-        class="flex h-52 items-end gap-2 border-b border-line"
+        class="flex h-60 items-stretch gap-2 border-b border-line"
         :style="{ minWidth: `${Math.max(560, items.length * 24)}px` }"
       >
         <div
@@ -52,30 +52,36 @@ function dateLabel(value: string): string {
           :key="item.date"
           class="flex min-w-4 flex-1 flex-col items-center self-stretch"
         >
-          <div
-            class="flex min-h-0 w-full flex-1 items-end justify-center gap-px"
-            :aria-label="`${item.date}: входов ${item.loginCount}, тренировок ${item.completedTrainingCount}, экзаменов ${item.finishedExamCount}`"
-          >
-            <span
-              class="w-1/3 min-w-1 rounded-t-sm bg-secondary"
-              :style="{ height: height(item.loginCount) }"
-            />
-            <span
-              class="w-1/3 min-w-1 rounded-t-sm bg-brand"
-              :style="{ height: height(item.completedTrainingCount) }"
-            />
-            <span
-              class="w-1/3 min-w-1 rounded-t-sm bg-graphite"
-              :style="{ height: height(item.finishedExamCount) }"
-            />
+          <div class="flex h-full w-full flex-col">
+            <div
+              class="flex min-h-0 flex-1 items-end justify-center gap-px"
+              :aria-label="`${item.date}: входов ${item.loginCount}, тренировок ${item.completedTrainingCount}, экзаменов ${item.finishedExamCount}`"
+            >
+              <span
+                class="w-1/3 min-w-1 rounded-t-sm bg-secondary"
+                :style="{ height: height(item.loginCount) }"
+              />
+              <span
+                class="w-1/3 min-w-1 rounded-t-sm bg-brand"
+                :style="{ height: height(item.completedTrainingCount) }"
+              />
+              <span
+                class="w-1/3 min-w-1 rounded-t-sm bg-graphite"
+                :style="{ height: height(item.finishedExamCount) }"
+              />
+            </div>
+            <div class="h-6 pt-2 text-center text-[0.65rem] text-muted">
+              <span
+                v-if="
+                  index === 0 ||
+                  index === items.length - 1 ||
+                  index % Math.ceil(items.length / 7) === 0
+                "
+                class="whitespace-nowrap"
+                >{{ dateLabel(item.date) }}</span
+              >
+            </div>
           </div>
-          <span
-            v-if="
-              index === 0 || index === items.length - 1 || index % Math.ceil(items.length / 7) === 0
-            "
-            class="mt-2 whitespace-nowrap text-[0.65rem] text-muted"
-            >{{ dateLabel(item.date) }}</span
-          >
         </div>
       </div>
     </div>
