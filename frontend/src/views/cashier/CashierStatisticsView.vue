@@ -145,7 +145,13 @@ onBeforeUnmount(() => {
               <dd class="mt-1 text-2xl font-bold text-danger">{{ statistics.wrongAnswers }}</dd>
             </div>
           </dl>
-          <p class="mt-5 border-t border-line pt-4 text-sm text-muted">
+          <p
+            v-if="statistics.correctAnswers + statistics.wrongAnswers === 0"
+            class="mt-5 border-t border-line pt-4 text-sm text-muted"
+          >
+            Пока нет отвеченных вопросов.
+          </p>
+          <p v-else class="mt-5 border-t border-line pt-4 text-sm text-muted">
             Доля правильных ответов:
             <strong class="text-ink">{{ percentage(statistics.correctAnswerPercentage) }}</strong>
           </p>
@@ -164,6 +170,7 @@ onBeforeUnmount(() => {
             <div
               class="mt-4 h-3 overflow-hidden rounded-full bg-canvas"
               role="progressbar"
+              aria-label="Прогресс прохождения подготовленных билетов"
               :aria-valuenow="statistics.preparedTicketsPercentage"
               aria-valuemin="0"
               aria-valuemax="100"

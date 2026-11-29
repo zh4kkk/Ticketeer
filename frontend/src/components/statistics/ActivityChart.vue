@@ -20,7 +20,7 @@ const hasActivity = computed(() =>
 )
 
 function height(value: number): string {
-  return value === 0 ? '0' : `${Math.max(6, (value / maximum.value) * 100)}%`
+  return value === 0 ? '0%' : `${(value / maximum.value) * 100}%`
 }
 
 function dateLabel(value: string): string {

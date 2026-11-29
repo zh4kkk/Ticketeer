@@ -63,6 +63,7 @@ watch(
   () => {
     startRequestId += 1
     starting.value = false
+    startError.value = ''
     startUncertain.value = false
     void load()
   },
@@ -93,8 +94,9 @@ async function startTraining(): Promise<void> {
       return
     await router.push({ name: 'cashier-attempt', params: { id: response.id } })
   } catch (e) {
-    if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
-      startUncertain.value = isUncertainMutationError(e)
+    if (destroyed || operation !== startRequestId || operationSession !== getSessionGeneration())
+      return
+    startUncertain.value = isUncertainMutationError(e)
     startError.value = startUncertain.value
       ? 'Ответ сервера не подтверждён. Попытка могла быть создана — проверьте историю перед повторным запуском.'
       : e instanceof ApiError

@@ -8,7 +8,7 @@ import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import type { AttemptResponse } from '@/types/attempts'
 import { AttemptKindValue, AttemptSourceValue, AttemptStatusValue } from '@/types/attempts'
-import { parsePositiveInt } from '@/utils/routeQuery'
+import { historyQuery, parsePositiveInt } from '@/utils/routeQuery'
 import { getSessionGeneration } from '@/api/session'
 
 const route = useRoute()
@@ -67,7 +67,11 @@ async function load(): Promise<void> {
     )
       return
     if (response.status === AttemptStatusValue.InProgress) {
-      await router.replace({ name: 'cashier-attempt', params: { id: response.id } })
+      await router.replace({
+        name: 'cashier-attempt',
+        params: { id: response.id },
+        query: historyQuery(route.query),
+      })
       return
     }
     attempt.value = response
@@ -158,7 +162,7 @@ onBeforeUnmount(() => {
         >
         <AppButton
           variant="secondary"
-          @click="router.push({ name: 'cashier-history', query: route.query })"
+          @click="router.push({ name: 'cashier-history', query: historyQuery(route.query) })"
           >К истории</AppButton
         >
       </div>

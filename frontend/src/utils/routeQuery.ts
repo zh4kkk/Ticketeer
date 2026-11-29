@@ -32,6 +32,19 @@ export function parseEnumValue<const T extends readonly number[]>(
   return allowed.includes(parsed) ? (parsed as T[number]) : undefined
 }
 
+export function historyQuery(query: Record<string, unknown>): Record<string, string> {
+  const page = parsePage(query.page)
+  const kind = parseEnumValue(query.kind, [0, 1] as const)
+  const source = parseEnumValue(query.source, [0, 1] as const)
+  const status = parseEnumValue(query.status, [0, 1, 2, 3] as const)
+  return {
+    ...(page > 1 ? { page: String(page) } : {}),
+    ...(kind !== undefined ? { kind: String(kind) } : {}),
+    ...(source !== undefined ? { source: String(source) } : {}),
+    ...(status !== undefined ? { status: String(status) } : {}),
+  }
+}
+
 export function parseSearch(value: unknown): string {
   return queryString(value).trim().slice(0, 200)
 }

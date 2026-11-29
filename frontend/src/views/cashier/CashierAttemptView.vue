@@ -9,7 +9,7 @@ import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import type { AttemptQuestionResponse, AttemptResponse } from '@/types/attempts'
 import { AttemptKindValue, AttemptSourceValue, AttemptStatusValue } from '@/types/attempts'
-import { parsePositiveInt } from '@/utils/routeQuery'
+import { historyQuery, parsePositiveInt } from '@/utils/routeQuery'
 import { getSessionGeneration } from '@/api/session'
 
 const route = useRoute()
@@ -292,10 +292,12 @@ async function submit(): Promise<void> {
       (e instanceof ApiError &&
         (e.kind === 'parse' || e.status === 0 || e.status === 409 || e.status >= 500))
     if (uncertain) {
+      const syncReasonAfterPost: SyncReason = syncAfterPost ? 'timeout' : 'answer'
+      syncAfterPost = false
       phase.value = 'synchronizing'
-      syncReason.value = 'answer'
+      syncReason.value = syncReasonAfterPost
       syncMessage.value = 'Проверяем состояние ответа на сервере…'
-      await synchronize('answer')
+      await synchronize(syncReasonAfterPost)
     } else if (!(e instanceof ApiAbortError)) {
       submitError.value = e instanceof ApiError ? e.message : 'Не удалось отправить ответ.'
       phase.value = 'ready'
@@ -329,25 +331,25 @@ function updateTimer(): void {
       return
     }
     now.value = Date.now()
-    if (remainingSeconds.value === 0) stopTimer()
-    if (remainingSeconds.value === 0 && timeoutRefreshes < 3) {
+    if (remainingSeconds.value !== 0) return
+    stopTimer()
+    if (phase.value === 'submitting') {
+      syncAfterPost = true
+      syncReason.value = 'timeout'
+      return
+    }
+    if (phase.value === 'synchronizing') return
+    if (timeoutRefreshes < 3) {
       timeoutRefreshes += 1
-      if (phase.value === 'submitting') {
-        syncAfterPost = true
-        syncReason.value = 'timeout'
-      } else {
-        clearTimeout(timeoutRetryTimer)
-        const life = lifecycleId
-        const value = attemptId.value
-        const session = getSessionGeneration()
-        timeoutRetryTimer = setTimeout(() => {
-          if (value && isCurrent(life, value, session)) void synchronize('timeout')
-        }, 500)
-      }
-    } else if (
-      remainingSeconds.value === 0 &&
-      attempt.value?.status === AttemptStatusValue.InProgress
-    ) {
+      clearTimeout(timeoutRetryTimer)
+      const retryLife = lifecycleId
+      const retryValue = attemptId.value
+      const retrySession = getSessionGeneration()
+      timeoutRetryTimer = setTimeout(() => {
+        if (retryValue && isCurrent(retryLife, retryValue, retrySession))
+          void synchronize('timeout')
+      }, 500)
+    } else if (attempt.value?.status === AttemptStatusValue.InProgress) {
       phase.value = 'requiresSync'
       syncReason.value = 'timeout'
       syncMessage.value = 'Время истекло. Проверьте состояние попытки на сервере.'
@@ -601,7 +603,7 @@ onBeforeUnmount(() => {
             router.push({
               name: 'cashier-attempt-result',
               params: { id: attempt.id },
-              query: route.query,
+              query: historyQuery(route.query),
             })
           "
           >Посмотреть результат</AppButton

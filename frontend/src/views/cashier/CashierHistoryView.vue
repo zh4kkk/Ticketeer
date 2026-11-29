@@ -13,7 +13,7 @@ import type { AttemptKind, AttemptSource, AttemptStatus, PagedResponse } from '@
 import type { AttemptHistoryItem } from '@/types/attempts'
 import { AttemptStatusValue } from '@/types/attempts'
 import { attemptKindLabel, attemptSourceLabel, attemptTitle } from '@/utils/attempts'
-import { parseEnumValue, parsePage } from '@/utils/routeQuery'
+import { historyQuery, parseEnumValue, parsePage } from '@/utils/routeQuery'
 
 const route = useRoute()
 const router = useRouter()
@@ -52,21 +52,32 @@ function normalizedQuery(state = routeState()): LocationQueryRaw {
 }
 
 function queryKey(query: LocationQueryRaw): string {
-  return new URLSearchParams(query as Record<string, string>).toString()
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    if (Array.isArray(value)) {
+      for (const item of value) if (item !== null) params.append(key, String(item))
+    } else if (value !== null) {
+      params.append(key, String(value))
+    }
+  }
+  return params.toString()
 }
 
 async function load(): Promise<void> {
+  controller?.abort()
+  controller = null
+  const operation = ++requestId
+  const session = getSessionGeneration()
+  if (destroyed) return
   const state = routeState()
   const normalized = normalizedQuery(state)
   if (queryKey(normalized) !== queryKey(route.query as LocationQueryRaw)) {
     await router.replace({ name: 'cashier-history', query: normalized })
+    if (destroyed || operation !== requestId || session !== getSessionGeneration()) return
     return
   }
-  controller?.abort()
   const currentController = new AbortController()
   controller = currentController
-  const operation = ++requestId
-  const session = getSessionGeneration()
   loading.value = true
   error.value = ''
   try {
@@ -253,7 +264,7 @@ onBeforeUnmount(() => {
                 ? 'cashier-attempt'
                 : 'cashier-attempt-result',
             params: { id: attempt.id },
-            query: route.query,
+            query: historyQuery(route.query),
           }"
           >{{
             attempt.status === AttemptStatusValue.InProgress ? 'Продолжить' : 'Посмотреть результат'

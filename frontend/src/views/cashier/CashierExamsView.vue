@@ -89,8 +89,9 @@ async function startRandom(): Promise<void> {
       return
     await router.push({ name: 'cashier-attempt', params: { id: response.id } })
   } catch (e) {
-    if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
-      randomUncertain.value = isUncertainMutationError(e)
+    if (destroyed || operation !== startRequestId || operationSession !== getSessionGeneration())
+      return
+    randomUncertain.value = isUncertainMutationError(e)
     randomError.value = randomUncertain.value
       ? 'Ответ сервера не подтверждён. Попытка могла быть создана — проверьте историю перед повторным запуском.'
       : e instanceof ApiError
@@ -109,6 +110,9 @@ watch(
   () => route.query,
   () => {
     startRequestId += 1
+    startingRandom.value = false
+    randomError.value = ''
+    randomUncertain.value = false
     search.value = q()
     void load()
   },
