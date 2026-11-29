@@ -23,6 +23,15 @@ export function parseBoolean(value: unknown): boolean | undefined {
   return undefined
 }
 
+export function parseEnumValue<const T extends readonly number[]>(
+  value: unknown,
+  allowed: T,
+): T[number] | undefined {
+  if (typeof value !== 'string' || !/^-?\d+$/.test(value)) return undefined
+  const parsed = Number(value)
+  return allowed.includes(parsed) ? (parsed as T[number]) : undefined
+}
+
 export function parseSearch(value: unknown): string {
   return queryString(value).trim().slice(0, 200)
 }

@@ -1,11 +1,23 @@
 import { api, ApiError } from './http'
 import type { PagedResponse } from '@/types/api'
 import type {
+  AttemptKindValue,
   AttemptHistoryItem,
   AttemptResponse,
+  AttemptSourceValue,
+  AttemptStatusValue,
   StartRandomTrainingRequest,
   SubmitAttemptAnswerRequest,
 } from '@/types/attempts'
+
+export interface AttemptHistoryParams {
+  page: number
+  pageSize: number
+  kind?: (typeof AttemptKindValue)[keyof typeof AttemptKindValue]
+  source?: (typeof AttemptSourceValue)[keyof typeof AttemptSourceValue]
+  status?: (typeof AttemptStatusValue)[keyof typeof AttemptStatusValue]
+  signal?: AbortSignal
+}
 
 const INT32_MAX = 2_147_483_647
 
@@ -49,7 +61,20 @@ export function submitAttemptAnswer(
 export function getInProgressAttempts(
   signal?: AbortSignal,
 ): Promise<PagedResponse<AttemptHistoryItem>> {
-  return api.get<PagedResponse<AttemptHistoryItem>>('/api/attempts?page=1&pageSize=20&status=0', {
-    signal,
-  })
+  return getAttemptHistory({ page: 1, pageSize: 20, status: 0, signal })
+}
+
+export function getAttemptHistory({
+  page,
+  pageSize,
+  kind,
+  source,
+  status,
+  signal,
+}: AttemptHistoryParams): Promise<PagedResponse<AttemptHistoryItem>> {
+  const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
+  if (kind !== undefined) query.set('kind', String(kind))
+  if (source !== undefined) query.set('source', String(source))
+  if (status !== undefined) query.set('status', String(status))
+  return api.get<PagedResponse<AttemptHistoryItem>>(`/api/attempts?${query}`, { signal })
 }

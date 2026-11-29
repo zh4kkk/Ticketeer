@@ -17,6 +17,9 @@ import CashierQuestionDetailView from '@/views/cashier/CashierQuestionDetailView
 import CashierRandomTrainingView from '@/views/cashier/CashierRandomTrainingView.vue'
 import CashierAttemptView from '@/views/cashier/CashierAttemptView.vue'
 import CashierAttemptResultView from '@/views/cashier/CashierAttemptResultView.vue'
+import CashierProfileView from '@/views/cashier/CashierProfileView.vue'
+import CashierHistoryView from '@/views/cashier/CashierHistoryView.vue'
+import CashierStatisticsView from '@/views/cashier/CashierStatisticsView.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -36,6 +39,9 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['Cashier'] } satisfies RouteMeta,
       children: [
         { path: '', name: 'cashier-home', component: CashierHomeView },
+        { path: 'profile', name: 'cashier-profile', component: CashierProfileView },
+        { path: 'history', name: 'cashier-history', component: CashierHistoryView },
+        { path: 'statistics', name: 'cashier-statistics', component: CashierStatisticsView },
         { path: 'topics', name: 'cashier-topics', component: CashierTopicsView },
         { path: 'tickets', name: 'cashier-tickets', component: CashierTicketsView },
         { path: 'tickets/:id', name: 'cashier-ticket-detail', component: CashierTicketDetailView },

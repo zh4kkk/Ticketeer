@@ -12,6 +12,7 @@ import StatusLabel from '@/components/StatusLabel.vue'
 import type { CatalogTicketResponse } from '@/types/catalog'
 import { parsePositiveInt } from '@/utils/routeQuery'
 import { getSessionGeneration } from '@/api/session'
+import { isUncertainMutationError } from '@/utils/attempts'
 const route = useRoute()
 const router = useRouter()
 const item = ref<CatalogTicketResponse | null>(null)
@@ -19,6 +20,7 @@ const loading = ref(false)
 const error = ref('')
 const startError = ref('')
 const starting = ref(false)
+const startUncertain = ref(false)
 let controller: AbortController | null = null
 let requestId = 0
 let startRequestId = 0
@@ -60,6 +62,8 @@ watch(
   () => route.params.id,
   () => {
     startRequestId += 1
+    starting.value = false
+    startUncertain.value = false
     void load()
   },
   { immediate: true },
@@ -77,6 +81,7 @@ async function startTraining(): Promise<void> {
   const ticketId = item.value.id
   starting.value = true
   startError.value = ''
+  startUncertain.value = false
   try {
     const response = await startTrainingTicket(ticketId)
     if (
@@ -89,12 +94,15 @@ async function startTraining(): Promise<void> {
     await router.push({ name: 'cashier-attempt', params: { id: response.id } })
   } catch (e) {
     if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
-      startError.value =
-        e instanceof ApiError
-          ? e.message
-          : 'Не удалось начать тренировку. Попытка могла быть создана; проверьте незавершённые попытки.'
+      startUncertain.value = isUncertainMutationError(e)
+    startError.value = startUncertain.value
+      ? 'Ответ сервера не подтверждён. Попытка могла быть создана — проверьте историю перед повторным запуском.'
+      : e instanceof ApiError
+        ? e.message
+        : 'Не удалось начать тренировку.'
   } finally {
-    starting.value = false
+    if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
+      starting.value = false
   }
 }
 </script>
@@ -144,6 +152,12 @@ async function startTraining(): Promise<void> {
         >
       </div>
       <p v-if="startError" class="mt-3 text-sm text-danger">{{ startError }}</p>
+      <RouterLink
+        v-if="startUncertain"
+        class="mt-2 inline-flex text-sm font-semibold text-secondary hover:underline"
+        :to="{ name: 'cashier-history', query: { status: '0' } }"
+        >Проверить незавершённые попытки</RouterLink
+      >
     </article>
   </section>
 </template>

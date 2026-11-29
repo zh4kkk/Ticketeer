@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAttempt } from '@/api/attempts'
 import { ApiAbortError, ApiError } from '@/api/http'
@@ -34,14 +34,13 @@ const duration = computed(() => {
 })
 const statusText = computed(() => {
   if (!attempt.value) return ''
-  if (
-    attempt.value.kind === AttemptKindValue.Training &&
-    attempt.value.status === AttemptStatusValue.Completed
-  )
-    return 'Тренировка завершена'
-  if (attempt.value.status === AttemptStatusValue.Completed) return 'Экзамен сдан'
+  if (attempt.value.kind === AttemptKindValue.Training) return 'Тренировка завершена'
   if (attempt.value.status === AttemptStatusValue.TimedOut) return 'Время экзамена истекло'
-  if (attempt.value.status === AttemptStatusValue.Failed) return 'Экзамен не сдан'
+  if (attempt.value.status === AttemptStatusValue.Completed && attempt.value.isPassed === true)
+    return 'Экзамен сдан'
+  if (attempt.value.status === AttemptStatusValue.Failed || attempt.value.isPassed === false)
+    return 'Экзамен не сдан'
+  if (attempt.value.status === AttemptStatusValue.Completed) return 'Экзамен завершён'
   return 'Попытка ещё продолжается'
 })
 
@@ -92,8 +91,7 @@ async function load(): Promise<void> {
   }
 }
 
-watch(id, () => void load())
-onMounted(() => void load())
+watch(id, () => void load(), { immediate: true })
 onBeforeUnmount(() => {
   destroyed = true
   requestId += 1
@@ -158,7 +156,69 @@ onBeforeUnmount(() => {
           "
           >К каталогу</AppButton
         >
+        <AppButton
+          variant="secondary"
+          @click="router.push({ name: 'cashier-history', query: route.query })"
+          >К истории</AppButton
+        >
       </div>
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold text-ink">Вопросы попытки</h2>
+        <details
+          v-for="(question, index) in attempt.questions"
+          :key="question.id"
+          class="rounded-app border border-line bg-surface shadow-sm"
+        >
+          <summary class="cursor-pointer px-4 py-4 font-semibold text-ink">
+            Вопрос {{ index + 1 }}: {{ question.questionText }}
+          </summary>
+          <div class="space-y-3 border-t border-line p-4">
+            <p
+              v-if="question.selectedOptionPosition === null"
+              class="text-sm font-semibold text-muted"
+            >
+              Без ответа
+            </p>
+            <ol class="space-y-2">
+              <li
+                v-for="option in question.options"
+                :key="option.position"
+                class="rounded-app border p-3 text-sm"
+                :class="
+                  option.position === question.selectedOptionPosition
+                    ? question.isCorrect === true
+                      ? 'border-success bg-success-soft'
+                      : question.isCorrect === false
+                        ? 'border-danger bg-danger-soft'
+                        : 'border-line bg-canvas'
+                    : option.isCorrect === true && question.selectedOptionPosition !== null
+                      ? 'border-success bg-success-soft'
+                      : 'border-line bg-canvas'
+                "
+              >
+                <span class="font-semibold">{{ option.position }}.</span> {{ option.text }}
+                <span
+                  v-if="option.position === question.selectedOptionPosition"
+                  class="ml-2 text-xs font-semibold"
+                  >Ваш ответ</span
+                >
+                <span
+                  v-if="question.selectedOptionPosition !== null && option.isCorrect === true"
+                  class="ml-2 text-xs font-semibold text-success"
+                  >Правильный вариант</span
+                >
+              </li>
+            </ol>
+            <p
+              v-if="question.selectedOptionPosition !== null && question.isCorrect !== undefined"
+              class="text-sm font-semibold"
+              :class="question.isCorrect ? 'text-success' : 'text-danger'"
+            >
+              {{ question.isCorrect ? 'Ответ правильный.' : 'Ответ неправильный.' }}
+            </p>
+          </div>
+        </details>
+      </section>
     </template>
   </section>
 </template>

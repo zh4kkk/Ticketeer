@@ -10,6 +10,7 @@ import LoadingState from '@/components/LoadingState.vue'
 import type { CatalogTopicResponse } from '@/types/catalog'
 import { parsePositiveInt } from '@/utils/routeQuery'
 import { getSessionGeneration } from '@/api/session'
+import { isUncertainMutationError } from '@/utils/attempts'
 
 const route = useRoute()
 const router = useRouter()
@@ -19,6 +20,7 @@ const questionCount = ref<number | string>(1)
 const loading = ref(true)
 const starting = ref(false)
 const error = ref('')
+const startUncertain = ref(false)
 const topicsError = ref('')
 let controller: AbortController | null = null
 let topicsRequestId = 0
@@ -81,6 +83,7 @@ async function start(): Promise<void> {
   const operationSession = getSessionGeneration()
   starting.value = true
   error.value = ''
+  startUncertain.value = false
   try {
     const response = await startRandomTraining({ topicId, questionCount: count })
     if (destroyed || operation !== startRequestId || operationSession !== getSessionGeneration())
@@ -88,12 +91,15 @@ async function start(): Promise<void> {
     await router.push({ name: 'cashier-attempt', params: { id: response.id } })
   } catch (e) {
     if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
-      error.value =
-        e instanceof ApiError
-          ? e.message
-          : 'Не удалось начать тренировку. Попытка могла быть создана; проверьте незавершённые попытки.'
+      startUncertain.value = isUncertainMutationError(e)
+    error.value = startUncertain.value
+      ? 'Ответ сервера не подтверждён. Попытка могла быть создана — проверьте историю перед повторным запуском.'
+      : e instanceof ApiError
+        ? e.message
+        : 'Не удалось начать тренировку.'
   } finally {
-    starting.value = false
+    if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
+      starting.value = false
   }
 }
 
@@ -150,6 +156,12 @@ onBeforeUnmount(() => {
         @change="normalizeCount"
       />
       <p v-if="error" class="text-sm text-danger">{{ error }}</p>
+      <RouterLink
+        v-if="startUncertain"
+        class="inline-flex text-sm font-semibold text-secondary hover:underline"
+        :to="{ name: 'cashier-history', query: { status: '0' } }"
+        >Проверить незавершённые попытки</RouterLink
+      >
       <AppButton type="submit" :disabled="starting || !selectedTopic || maxQuestions < 1">
         {{ starting ? 'Запуск…' : 'Начать тренировку' }}
       </AppButton>

@@ -12,6 +12,7 @@ import type { CatalogExamResponse } from '@/types/catalog'
 import type { PagedResponse } from '@/types/api'
 import { parsePage, parseSearch } from '@/utils/routeQuery'
 import { getSessionGeneration } from '@/api/session'
+import { isUncertainMutationError } from '@/utils/attempts'
 const route = useRoute()
 const router = useRouter()
 const pageSize = 20
@@ -21,6 +22,7 @@ const loading = ref(false)
 const error = ref('')
 const startingRandom = ref(false)
 const randomError = ref('')
+const randomUncertain = ref(false)
 let controller: AbortController | null = null
 let requestId = 0
 let startRequestId = 0
@@ -80,6 +82,7 @@ async function startRandom(): Promise<void> {
   const operationSession = getSessionGeneration()
   startingRandom.value = true
   randomError.value = ''
+  randomUncertain.value = false
   try {
     const response = await startRandomExam()
     if (destroyed || operation !== startRequestId || operationSession !== getSessionGeneration())
@@ -87,12 +90,15 @@ async function startRandom(): Promise<void> {
     await router.push({ name: 'cashier-attempt', params: { id: response.id } })
   } catch (e) {
     if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
-      randomError.value =
-        e instanceof ApiError
-          ? e.message
-          : 'Не удалось начать случайный экзамен. Попытка могла быть создана; проверьте незавершённые попытки.'
+      randomUncertain.value = isUncertainMutationError(e)
+    randomError.value = randomUncertain.value
+      ? 'Ответ сервера не подтверждён. Попытка могла быть создана — проверьте историю перед повторным запуском.'
+      : e instanceof ApiError
+        ? e.message
+        : 'Не удалось начать случайный экзамен.'
   } finally {
-    startingRandom.value = false
+    if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
+      startingRandom.value = false
   }
 }
 function changePage(p: number) {
@@ -156,6 +162,12 @@ onBeforeUnmount(() => {
         {{ startingRandom ? 'Запуск…' : 'Начать случайный экзамен' }}
       </button>
       <p v-if="randomError" class="mt-2 text-sm text-danger">{{ randomError }}</p>
+      <RouterLink
+        v-if="randomUncertain"
+        class="mt-2 inline-flex text-sm font-semibold text-secondary hover:underline"
+        :to="{ name: 'cashier-history', query: { status: '0' } }"
+        >Проверить незавершённые попытки</RouterLink
+      >
     </div>
     <LoadingState v-if="loading" /><ErrorState
       v-else-if="error"

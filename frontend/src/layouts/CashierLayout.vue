@@ -3,7 +3,10 @@ import AppHeader from '@/components/AppHeader.vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
-const activeSection = (section: 'home' | 'topics' | 'tickets' | 'exams' | 'questions'): boolean => {
+const activeSection = (
+  section:
+    'home' | 'topics' | 'tickets' | 'exams' | 'questions' | 'history' | 'statistics' | 'profile',
+): boolean => {
   const name = String(route.name ?? '')
   if (section === 'home') return name === 'cashier-home'
   return name === `cashier-${section}` || name === `cashier-${section.slice(0, -1)}-detail`
@@ -44,6 +47,24 @@ const activeSection = (section: 'home' | 'topics' | 'tickets' | 'exams' | 'quest
           :class="{ 'nav-link-active': activeSection('questions') }"
           to="/cashier/questions"
           >Вопросы</RouterLink
+        >
+        <RouterLink
+          class="nav-link"
+          :class="{ 'nav-link-active': activeSection('history') }"
+          :to="{ name: 'cashier-history' }"
+          >История</RouterLink
+        >
+        <RouterLink
+          class="nav-link"
+          :class="{ 'nav-link-active': activeSection('statistics') }"
+          :to="{ name: 'cashier-statistics' }"
+          >Статистика</RouterLink
+        >
+        <RouterLink
+          class="nav-link"
+          :class="{ 'nav-link-active': activeSection('profile') }"
+          :to="{ name: 'cashier-profile' }"
+          >Профиль</RouterLink
         >
       </nav>
       <main class="min-w-0 flex-1"><RouterView /></main>

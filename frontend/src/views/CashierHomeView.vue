@@ -127,6 +127,21 @@ onBeforeUnmount(() => {
         :to="{ name: 'cashier-exams' }"
         >Каталог экзаменов</RouterLink
       >
+      <RouterLink
+        class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
+        :to="{ name: 'cashier-history' }"
+        >История попыток</RouterLink
+      >
+      <RouterLink
+        class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
+        :to="{ name: 'cashier-statistics' }"
+        >Моя статистика</RouterLink
+      >
+      <RouterLink
+        class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
+        :to="{ name: 'cashier-profile' }"
+        >Профиль</RouterLink
+      >
     </div>
     <section v-if="attemptsLoading || attemptsError || attempts.length" class="space-y-3">
       <div class="flex items-end justify-between gap-3">
@@ -136,6 +151,12 @@ onBeforeUnmount(() => {
           <p v-if="attemptsTotal > attempts.length" class="mt-1 text-sm text-muted">
             Показано {{ attempts.length }} из {{ attemptsTotal }} незавершённых попыток.
           </p>
+          <RouterLink
+            v-if="attemptsTotal > attempts.length"
+            class="mt-1 inline-flex text-sm font-semibold text-secondary hover:underline"
+            :to="{ name: 'cashier-history', query: { status: '0' } }"
+            >Открыть всю историю незавершённых попыток</RouterLink
+          >
         </div>
       </div>
       <LoadingState v-if="attemptsLoading" />

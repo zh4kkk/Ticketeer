@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getAttempt, submitAttemptAnswer } from '@/api/attempts'
 import { ApiAbortError, ApiError } from '@/api/http'
 import AppButton from '@/components/AppButton.vue'
+import AppAlert from '@/components/AppAlert.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import type { AttemptQuestionResponse, AttemptResponse } from '@/types/attempts'
@@ -22,6 +23,7 @@ type SyncReason = 'answer' | 'timeout' | 'background'
 const phase = ref<AttemptPhase>('loading')
 const syncReason = ref<SyncReason | null>(null)
 const error = ref('')
+const submitError = ref('')
 const syncMessage = ref('')
 const now = ref(Date.now())
 let readController: AbortController | null = null
@@ -139,15 +141,15 @@ async function readAttempt(background = false, reason: SyncReason | null = null)
       const response = await getAttempt(value, currentController.signal)
       if (!isCurrent(life, value, operationSession) || operationId !== readId) return false
       applyAttempt(response)
-      error.value = ''
-      if (reason !== 'timeout' || response.status !== AttemptStatusValue.InProgress) {
+      if (!background) error.value = ''
+      if (
+        response.status !== AttemptStatusValue.InProgress ||
+        remainingSeconds.value === null ||
+        remainingSeconds.value > 0
+      ) {
         timeoutRefreshes = 0
       }
-      if (response.status === AttemptStatusValue.InProgress) {
-        phase.value = 'ready'
-      } else {
-        phase.value = 'ready'
-      }
+      phase.value = 'ready'
       if (reason !== 'answer') syncMessage.value = ''
       return true
     } catch (e) {
@@ -157,14 +159,17 @@ async function readAttempt(background = false, reason: SyncReason | null = null)
         operationId !== readId
       )
         return false
-      error.value =
-        e instanceof ApiError && e.status === 404
-          ? 'Попытка не найдена.'
-          : e instanceof ApiError
-            ? e.message
-            : 'Не удалось загрузить попытку.'
-      if (background) phase.value = 'requiresSync'
-      else phase.value = 'error'
+      if (background) {
+        phase.value = 'requiresSync'
+      } else {
+        error.value =
+          e instanceof ApiError && e.status === 404
+            ? 'Попытка не найдена.'
+            : e instanceof ApiError
+              ? e.message
+              : 'Не удалось загрузить попытку.'
+        phase.value = 'error'
+      }
       return false
     } finally {
       if (operationId === readId && readController === currentController) {
@@ -217,7 +222,9 @@ async function synchronize(reason: SyncReason): Promise<boolean> {
     syncMessage.value =
       reason === 'timeout'
         ? 'Время истекло. Проверьте состояние попытки на сервере.'
-        : 'Не удалось уточнить состояние ответа. Проверьте попытку вручную.'
+        : reason === 'answer'
+          ? 'Не удалось уточнить состояние ответа. Проверьте попытку вручную.'
+          : 'Не удалось обновить состояние попытки. Повторите проверку вручную.'
     return false
   }
   const pending = pendingQuestionId
@@ -245,6 +252,7 @@ async function manualSync(): Promise<void> {
 
 async function submit(): Promise<void> {
   const value = attemptId.value
+  const life = lifecycleId
   const question = currentQuestion.value
   if (
     !value ||
@@ -262,6 +270,7 @@ async function submit(): Promise<void> {
     return
   }
   phase.value = 'submitting'
+  submitError.value = ''
   syncMessage.value = ''
   const questionId = question.id
   const submittedPosition = selectedOption.value
@@ -271,15 +280,13 @@ async function submit(): Promise<void> {
     const response = await submitAttemptAnswer(value, questionId, {
       selectedOptionPosition: submittedPosition,
     })
-    if (value !== attemptId.value || operationSession !== getSessionGeneration() || destroyed)
-      return
+    if (!isCurrent(life, value, operationSession)) return
     applyAttempt(response, questionId)
     pendingQuestionId = null
     phase.value = 'ready'
     syncReason.value = null
   } catch (e) {
-    if (value !== attemptId.value || operationSession !== getSessionGeneration() || destroyed)
-      return
+    if (!isCurrent(life, value, operationSession)) return
     const uncertain =
       e instanceof ApiAbortError ||
       (e instanceof ApiError &&
@@ -290,14 +297,15 @@ async function submit(): Promise<void> {
       syncMessage.value = 'Проверяем состояние ответа на сервере…'
       await synchronize('answer')
     } else if (!(e instanceof ApiAbortError)) {
-      error.value = e instanceof ApiError ? e.message : 'Не удалось отправить ответ.'
+      submitError.value = e instanceof ApiError ? e.message : 'Не удалось отправить ответ.'
       phase.value = 'ready'
     }
   } finally {
-    if (value === attemptId.value && operationSession === getSessionGeneration() && !destroyed) {
+    if (isCurrent(life, value, operationSession)) {
       if (syncAfterPost) {
         syncAfterPost = false
-        void synchronize(syncReason.value ?? 'background')
+        const reason = syncReason.value ?? 'background'
+        if (isCurrent(life, value, operationSession)) void synchronize(reason)
       } else if (phase.value === 'submitting') {
         phase.value = 'ready'
       }
@@ -312,7 +320,14 @@ function updateTimer(): void {
     attempt.value.status !== AttemptStatusValue.InProgress
   )
     return
+  const life = lifecycleId
+  const value = attemptId.value
+  const session = getSessionGeneration()
   timer = setInterval(() => {
+    if (!value || !isCurrent(life, value, session)) {
+      stopTimer()
+      return
+    }
     now.value = Date.now()
     if (remainingSeconds.value === 0) stopTimer()
     if (remainingSeconds.value === 0 && timeoutRefreshes < 3) {
@@ -323,8 +338,10 @@ function updateTimer(): void {
       } else {
         clearTimeout(timeoutRetryTimer)
         const life = lifecycleId
+        const value = attemptId.value
+        const session = getSessionGeneration()
         timeoutRetryTimer = setTimeout(() => {
-          if (life === lifecycleId && !destroyed) void synchronize('timeout')
+          if (value && isCurrent(life, value, session)) void synchronize('timeout')
         }, 500)
       }
     } else if (
@@ -346,12 +363,24 @@ function stopTimer(): void {
 function handleVisibility(): void {
   now.value = Date.now()
   if (
-    document.visibilityState === 'visible' &&
-    attempt.value?.status === AttemptStatusValue.InProgress &&
-    phase.value !== 'submitting' &&
-    phase.value !== 'synchronizing'
+    document.visibilityState !== 'visible' ||
+    attempt.value?.status !== AttemptStatusValue.InProgress ||
+    phase.value === 'submitting' ||
+    phase.value === 'synchronizing'
   )
-    void synchronize('background')
+    return
+  if (remainingSeconds.value === 0) {
+    if (timeoutRefreshes >= 3) {
+      phase.value = 'requiresSync'
+      syncReason.value = 'timeout'
+      syncMessage.value = 'Время истекло. Проверьте состояние попытки на сервере.'
+      return
+    }
+    timeoutRefreshes += 1
+    void synchronize('timeout')
+    return
+  }
+  void synchronize('background')
 }
 
 watch(
@@ -370,6 +399,7 @@ watch(
     syncAfterPost = false
     syncReason.value = null
     error.value = ''
+    submitError.value = ''
     syncMessage.value = ''
     phase.value = 'loading'
     timeoutRefreshes = 0
@@ -421,6 +451,7 @@ onBeforeUnmount(() => {
     <LoadingState v-if="loading" />
     <ErrorState v-else-if="error && !attempt" :message="error" :retry="load" />
     <template v-else-if="attempt">
+      <AppAlert v-if="submitError" :message="submitError" />
       <div class="rounded-app border border-line bg-surface p-4 shadow-sm">
         <div class="flex flex-wrap justify-between gap-2 text-sm font-semibold text-ink">
           <span>Вопрос {{ currentIndex + 1 }} из {{ attempt.questionCount }}</span
@@ -509,7 +540,13 @@ onBeforeUnmount(() => {
         >
           {{ currentQuestion.isCorrect ? 'Ответ правильный.' : 'Ответ неправильный.' }}
         </p>
-        <p v-if="syncMessage" class="mt-4 text-sm text-warning">{{ syncMessage }}</p>
+        <p
+          v-if="syncMessage"
+          class="mt-4 text-sm"
+          :class="syncReason === 'background' ? 'text-muted' : 'text-warning'"
+        >
+          {{ syncMessage }}
+        </p>
         <div class="mt-6 flex flex-wrap justify-between gap-3">
           <AppButton
             variant="secondary"
@@ -538,7 +575,9 @@ onBeforeUnmount(() => {
           {{
             syncReason === 'timeout'
               ? 'Время истекло, состояние попытки ещё не подтверждено сервером.'
-              : 'Состояние последнего ответа не удалось подтвердить автоматически.'
+              : syncReason === 'background'
+                ? 'Фоновую проверку не удалось завершить.'
+                : 'Состояние последнего ответа не удалось подтвердить автоматически.'
           }}
         </p>
         <AppButton class="mt-3" variant="secondary" :loading="synchronizing" @click="manualSync"
@@ -558,7 +597,13 @@ onBeforeUnmount(() => {
         <AppButton
           class="mt-3"
           variant="secondary"
-          @click="router.push({ name: 'cashier-attempt-result', params: { id: attempt.id } })"
+          @click="
+            router.push({
+              name: 'cashier-attempt-result',
+              params: { id: attempt.id },
+              query: route.query,
+            })
+          "
           >Посмотреть результат</AppButton
         >
       </div>
