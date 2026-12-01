@@ -89,6 +89,8 @@ async function load(): Promise<void> {
   const currentMode = mode.value
   const currentId = id.value
   if (currentMode === 'edit' && currentId === undefined) {
+    loading.value = false
+    loaded.value = false
     error.value = 'Некорректный идентификатор материала.'
     return
   }
@@ -100,7 +102,9 @@ async function load(): Promise<void> {
   try {
     if (currentMode === 'list') {
       if (currentMaterial === 'exams') {
-        items.value = await examsApi.list(search.value.trim(), request.signal)
+        const examList = await examsApi.list(search.value.trim(), request.signal)
+        if (!current(operation, session) || requestId !== loadRequest) return
+        items.value = examList
       } else {
         const [ticketList, topicList] = await Promise.all([
           ticketsApi.list({
@@ -110,6 +114,7 @@ async function load(): Promise<void> {
           }),
           topicsApi.list('', request.signal),
         ])
+        if (!current(operation, session) || requestId !== loadRequest) return
         items.value = ticketList
         topics.value = topicList
       }
@@ -335,10 +340,17 @@ onBeforeUnmount(() => {
             v-model="search"
             maxlength="200"
             class="app-input"
+            :aria-label="isExam ? 'Поиск экзаменов' : 'Поиск билетов'"
             placeholder="Поиск"
             :disabled="loading"
           />
-          <select v-if="!isExam" v-model="topicId" class="app-input" :disabled="loading">
+          <select
+            v-if="!isExam"
+            v-model="topicId"
+            class="app-input"
+            aria-label="Фильтр билетов по теме"
+            :disabled="loading"
+          >
             <option :value="undefined">Все темы</option>
             <option v-for="topic in topics" :key="topic.id" :value="topic.id">
               {{ topic.name }}

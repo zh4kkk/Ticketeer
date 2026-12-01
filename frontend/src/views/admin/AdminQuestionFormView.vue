@@ -241,6 +241,7 @@ onBeforeUnmount(() => {
               v-model="option.text"
               maxlength="2000"
               class="app-input"
+              :aria-label="`Текст варианта ${index + 1}`"
               :disabled="saving"
               :placeholder="`Вариант ${index + 1}`"
             />

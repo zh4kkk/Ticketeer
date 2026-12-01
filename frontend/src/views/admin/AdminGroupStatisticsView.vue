@@ -25,6 +25,7 @@ async function load(): Promise<void> {
   const groupId = id.value
   group.value = null
   error.value = ''
+  loading.value = false
   if (!groupId) {
     error.value = 'Некорректный идентификатор группы.'
     return

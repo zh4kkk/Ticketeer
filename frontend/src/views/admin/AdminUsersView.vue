@@ -77,17 +77,19 @@ onBeforeUnmount(() => {
       </div>
       <RouterLink class="app-button" :to="{ name: 'admin-user-new' }">Создать кассира</RouterLink>
     </div>
-    <AppAlert v-if="error && loaded" tone="danger">{{ error }}</AppAlert>
+    <AppAlert v-if="error && loaded">{{ error }}</AppAlert>
     <div class="grid gap-3 sm:grid-cols-3">
-      <input v-model="search" class="app-input" placeholder="Поиск по ФИО, логину, группе" /><select
-        v-model="groupId"
+      <input
+        v-model="search"
         class="app-input"
-      >
+        aria-label="Поиск кассиров"
+        placeholder="Поиск по ФИО, логину, группе"
+      /><select v-model="groupId" class="app-input" aria-label="Фильтр кассиров по группе">
         <option value="all">Все группы</option>
         <option v-for="group in groups" :key="group.id" :value="group.id">
           {{ group.name }}
         </option></select
-      ><select v-model="active" class="app-input">
+      ><select v-model="active" class="app-input" aria-label="Фильтр по статусу учётной записи">
         <option value="all">Любая активность</option>
         <option value="true">Активные</option>
         <option value="false">Деактивированные</option>

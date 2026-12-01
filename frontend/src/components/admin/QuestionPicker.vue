@@ -66,10 +66,16 @@ const question = (id: number) => props.questions.find((q) => q.id === id)
           v-model="search"
           type="search"
           class="app-input"
+          aria-label="Поиск доступных вопросов"
           placeholder="Поиск по тексту"
           :disabled="disabled"
         />
-        <select v-model="topicId" class="app-input" :disabled="disabled">
+        <select
+          v-model="topicId"
+          class="app-input"
+          aria-label="Фильтр доступных вопросов по теме"
+          :disabled="disabled"
+        >
           <option :value="undefined">Все темы</option>
           <option v-for="topic in topics" :key="topic.id" :value="topic.id">
             {{ topic.name }}

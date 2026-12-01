@@ -42,6 +42,7 @@ async function load(): Promise<void> {
   const currentAttemptId = attemptId.value
   attempt.value = null
   error.value = ''
+  loading.value = false
   if (!currentUserId || !currentAttemptId) {
     error.value = 'Некорректный идентификатор сотрудника или попытки.'
     return

@@ -183,6 +183,7 @@ onBeforeUnmount(() => {
         <select
           v-model="groupId"
           class="app-input max-w-xs"
+          aria-label="Фильтр статистики сотрудников по группе"
           :disabled="usersLoading || optionsLoading"
           @change="changeGroup"
         >

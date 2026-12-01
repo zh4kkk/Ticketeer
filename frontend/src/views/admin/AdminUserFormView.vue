@@ -331,6 +331,7 @@ onBeforeUnmount(() => {
           type="password"
           minlength="8"
           class="app-input"
+          aria-label="Новый пароль"
           placeholder="Новый пароль"
           :disabled="saving || resetting"
           required
@@ -339,6 +340,7 @@ onBeforeUnmount(() => {
           v-model="resetPasswordConfirmation"
           type="password"
           class="app-input"
+          aria-label="Подтверждение нового пароля"
           placeholder="Подтверждение"
           :disabled="saving || resetting"
           required

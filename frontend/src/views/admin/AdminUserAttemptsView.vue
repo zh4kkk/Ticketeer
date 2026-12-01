@@ -69,8 +69,11 @@ async function load(): Promise<void> {
   loading.value = true
   try {
     const response = await getAdminUserAttempts(current.userId, {
-      ...current,
+      page: current.page,
       pageSize,
+      kind: current.kind,
+      source: current.source,
+      status: current.status,
       signal: request.signal,
     })
     if (destroyed || operation !== requestId || session !== getSessionGeneration()) return

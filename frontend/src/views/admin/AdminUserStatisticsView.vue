@@ -37,6 +37,7 @@ async function loadStatistics(): Promise<void> {
   const userId = id.value
   user.value = null
   statisticsError.value = ''
+  statisticsLoading.value = false
   if (!userId) {
     statisticsError.value = 'Некорректный идентификатор сотрудника.'
     return
@@ -82,6 +83,7 @@ async function loadActivity(): Promise<void> {
   const period = days.value
   activity.value = []
   activityError.value = ''
+  activityLoading.value = false
   if (!userId) {
     activityError.value = 'Некорректный идентификатор сотрудника.'
     return
@@ -230,7 +232,12 @@ onBeforeUnmount(() => {
     <section class="rounded-app border border-line bg-surface p-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-xl font-semibold">Активность</h2>
-        <select v-model.number="days" class="app-input max-w-32" :disabled="activityLoading">
+        <select
+          v-model.number="days"
+          class="app-input max-w-32"
+          aria-label="Период активности"
+          :disabled="activityLoading"
+        >
           <option :value="7">7 дней</option>
           <option :value="30">30 дней</option>
           <option :value="90">90 дней</option>

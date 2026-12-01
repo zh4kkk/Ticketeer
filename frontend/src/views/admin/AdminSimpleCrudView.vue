@@ -89,10 +89,12 @@ async function load(): Promise<void> {
   }
   try {
     if (currentMode === 'list') {
-      list.value =
+      const response =
         currentEntity === 'topics'
           ? await topicsApi.list(search.value.trim(), request.signal)
           : await groupsApi.list(request.signal)
+      if (!current(operation, session) || requestId !== loadRequest) return
+      list.value = response
     } else {
       const value =
         currentEntity === 'topics'
@@ -271,6 +273,7 @@ onBeforeUnmount(() => {
             v-model="search"
             maxlength="200"
             class="app-input max-w-md"
+            aria-label="Поиск тем"
             placeholder="Поиск тем"
             :disabled="loading"
           />

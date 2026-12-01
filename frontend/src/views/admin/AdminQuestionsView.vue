@@ -26,6 +26,7 @@ const topicId = ref<number | undefined>()
 let controller: AbortController | null = null
 let lifecycle = 0
 let loadRequest = 0
+let deletionRequest = 0
 let destroyed = false
 
 function current(operation: number, session: number): boolean {
@@ -67,18 +68,19 @@ async function remove(question: QuestionListResponse): Promise<void> {
   if (deletingId.value !== null) return
   if (!confirm(`Удалить вопрос «${question.text}»?`)) return
   const operation = lifecycle
+  const deletionId = ++deletionRequest
   const session = getSessionGeneration()
   deletingId.value = question.id
   error.value = ''
   success.value = ''
   try {
     await questionsApi.remove(question.id)
-    if (!current(operation, session)) return
+    if (!current(operation, session) || deletionId !== deletionRequest) return
+    items.value = items.value.filter((item) => item.id !== question.id)
     success.value = 'Вопрос удалён.'
-    deletingId.value = null
     await load()
   } catch (cause) {
-    if (!current(operation, session)) return
+    if (!current(operation, session) || deletionId !== deletionRequest) return
     error.value = isUncertainMutationError(cause)
       ? 'Результат удаления неизвестен. Обновите список и проверьте наличие вопроса.'
       : cause instanceof ApiError && cause.status === 409
@@ -87,7 +89,7 @@ async function remove(question: QuestionListResponse): Promise<void> {
           ? cause.message
           : 'Не удалось удалить вопрос.'
   } finally {
-    if (current(operation, session)) deletingId.value = null
+    if (current(operation, session) && deletionId === deletionRequest) deletingId.value = null
   }
 }
 
@@ -97,6 +99,7 @@ watch(
     controller?.abort()
     lifecycle += 1
     loadRequest += 1
+    deletionRequest += 1
     deletingId.value = null
     topicId.value = parsePositiveInt(value)
     void load()
@@ -107,6 +110,7 @@ onBeforeUnmount(() => {
   destroyed = true
   lifecycle += 1
   loadRequest += 1
+  deletionRequest += 1
   controller?.abort()
 })
 </script>
@@ -129,10 +133,11 @@ onBeforeUnmount(() => {
         v-model="search"
         maxlength="200"
         class="app-input"
+        aria-label="Поиск вопросов"
         placeholder="Поиск"
         :disabled="loading"
       />
-      <select v-model="topicId" class="app-input" :disabled="loading">
+      <select v-model="topicId" class="app-input" aria-label="Фильтр по теме" :disabled="loading">
         <option :value="undefined">Все темы</option>
         <option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.name }}</option>
       </select>
