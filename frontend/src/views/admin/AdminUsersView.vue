@@ -1,18 +1,24 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { usersApi, groupsApi } from '@/api/admin'
-import { ApiError } from '@/api/http'
+import { ApiAbortError, ApiError } from '@/api/http'
+import { getSessionGeneration } from '@/api/session'
 import type { UserResponse, GroupResponse } from '@/types/admin'
 import LoadingState from '@/components/LoadingState.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import AppAlert from '@/components/AppAlert.vue'
-const users = ref<UserResponse[]>([]),
-  groups = ref<GroupResponse[]>([]),
-  loading = ref(true),
-  error = ref(''),
-  search = ref(''),
-  role = ref('all'),
-  active = ref('all')
+import ErrorState from '@/components/ErrorState.vue'
+const users = ref<UserResponse[]>([])
+const groups = ref<GroupResponse[]>([])
+const loading = ref(true)
+const loaded = ref(false)
+const error = ref('')
+const search = ref('')
+const groupId = ref<number | 'all'>('all')
+const active = ref('all')
+let controller: AbortController | null = null
+let requestId = 0
+let destroyed = false
 const filtered = computed(() =>
   users.value.filter(
     (u) =>
@@ -20,22 +26,47 @@ const filtered = computed(() =>
         `${u.fullName} ${u.login} ${u.groupName || ''}`
           .toLowerCase()
           .includes(search.value.toLowerCase())) &&
-      (role.value === 'all' || u.role === role.value) &&
+      (groupId.value === 'all' || u.groupId === groupId.value) &&
       (active.value === 'all' || String(u.isActive) === active.value),
   ),
 )
 async function load() {
+  controller?.abort()
+  const operation = ++requestId
+  const session = getSessionGeneration()
+  const request = new AbortController()
+  controller = request
   loading.value = true
   error.value = ''
   try {
-    ;[users.value, groups.value] = await Promise.all([usersApi.list(), groupsApi.list()])
-  } catch (e) {
-    error.value = e instanceof ApiError ? e.message : 'Не удалось загрузить пользователей.'
+    const [userList, groupList] = await Promise.all([
+      usersApi.list(request.signal),
+      groupsApi.list(request.signal),
+    ])
+    if (destroyed || operation !== requestId || session !== getSessionGeneration()) return
+    users.value = userList
+    groups.value = groupList
+    loaded.value = true
+  } catch (cause) {
+    if (
+      cause instanceof ApiAbortError ||
+      destroyed ||
+      operation !== requestId ||
+      session !== getSessionGeneration()
+    )
+      return
+    error.value = cause instanceof ApiError ? cause.message : 'Не удалось загрузить пользователей.'
   } finally {
-    loading.value = false
+    if (!destroyed && operation === requestId && session === getSessionGeneration())
+      loading.value = false
   }
 }
-onMounted(load)
+void load()
+onBeforeUnmount(() => {
+  destroyed = true
+  requestId += 1
+  controller?.abort()
+})
 </script>
 <template>
   <section class="space-y-5">
@@ -46,32 +77,31 @@ onMounted(load)
       </div>
       <RouterLink class="app-button" :to="{ name: 'admin-user-new' }">Создать кассира</RouterLink>
     </div>
-    <AppAlert v-if="error" tone="danger">{{ error }}</AppAlert>
+    <AppAlert v-if="error && loaded" tone="danger">{{ error }}</AppAlert>
     <div class="grid gap-3 sm:grid-cols-3">
       <input v-model="search" class="app-input" placeholder="Поиск по ФИО, логину, группе" /><select
-        v-model="role"
+        v-model="groupId"
         class="app-input"
       >
-        <option value="all">Все роли</option>
-        <option value="Cashier">Кассиры</option>
-        <option value="Admin">Администраторы</option></select
+        <option value="all">Все группы</option>
+        <option v-for="group in groups" :key="group.id" :value="group.id">
+          {{ group.name }}
+        </option></select
       ><select v-model="active" class="app-input">
         <option value="all">Любая активность</option>
         <option value="true">Активные</option>
         <option value="false">Деактивированные</option>
       </select>
     </div>
-    <LoadingState v-if="loading" /><EmptyState
-      v-else-if="!filtered.length"
-      title="Пользователи не найдены"
-    />
+    <LoadingState v-if="loading" />
+    <ErrorState v-else-if="error && !loaded" :message="error" :retry="load" />
+    <EmptyState v-else-if="!filtered.length" title="Кассиры не найдены" />
     <div v-else class="overflow-x-auto rounded-app border border-line bg-surface">
       <table class="w-full text-left text-sm">
         <thead class="bg-canvas">
           <tr>
             <th class="p-3">ФИО</th>
             <th class="p-3">Логин</th>
-            <th class="p-3">Роль</th>
             <th class="p-3">Группа</th>
             <th class="p-3">Статус</th>
             <th class="p-3">Создан</th>
@@ -82,7 +112,6 @@ onMounted(load)
           <tr v-for="u in filtered" :key="u.id" class="border-t border-line">
             <td class="p-3 font-medium">{{ u.fullName }}</td>
             <td class="p-3">{{ u.login }}</td>
-            <td class="p-3">{{ u.role === 'Cashier' ? 'Кассир' : 'Администратор' }}</td>
             <td class="p-3">{{ u.groupName || '—' }}</td>
             <td class="p-3">{{ u.isActive ? 'Активна' : 'Деактивирована' }}</td>
             <td class="p-3">{{ new Date(u.createdAt).toLocaleDateString('ru-RU') }}</td>

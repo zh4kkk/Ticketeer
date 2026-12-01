@@ -36,6 +36,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
     roles?: Array<'Admin' | 'Cashier'>
+    adminEntity?: 'groups' | 'topics' | 'tickets' | 'exams'
+    pageMode?: 'list' | 'create' | 'edit'
   }
 }
 
@@ -90,37 +92,37 @@ const router = createRouter({
           path: 'groups',
           name: 'admin-groups',
           component: AdminSimpleCrudView,
-          meta: { entity: 'groups' },
+          meta: { adminEntity: 'groups', pageMode: 'list' },
         },
         {
           path: 'groups/new',
           name: 'admin-group-new',
           component: AdminSimpleCrudView,
-          meta: { entity: 'groups' },
+          meta: { adminEntity: 'groups', pageMode: 'create' },
         },
         {
           path: 'groups/:id',
           name: 'admin-group-edit',
           component: AdminSimpleCrudView,
-          meta: { entity: 'groups' },
+          meta: { adminEntity: 'groups', pageMode: 'edit' },
         },
         {
           path: 'topics',
           name: 'admin-topics',
           component: AdminSimpleCrudView,
-          meta: { entity: 'topics' },
+          meta: { adminEntity: 'topics', pageMode: 'list' },
         },
         {
           path: 'topics/new',
           name: 'admin-topic-new',
           component: AdminSimpleCrudView,
-          meta: { entity: 'topics' },
+          meta: { adminEntity: 'topics', pageMode: 'create' },
         },
         {
           path: 'topics/:id',
           name: 'admin-topic-edit',
           component: AdminSimpleCrudView,
-          meta: { entity: 'topics' },
+          meta: { adminEntity: 'topics', pageMode: 'edit' },
         },
         { path: 'questions', name: 'admin-questions', component: AdminQuestionsView },
         { path: 'questions/new', name: 'admin-question-new', component: AdminQuestionFormView },
@@ -129,37 +131,37 @@ const router = createRouter({
           path: 'tickets',
           name: 'admin-tickets',
           component: AdminMaterialsView,
-          meta: { entity: 'tickets' },
+          meta: { adminEntity: 'tickets', pageMode: 'list' },
         },
         {
           path: 'tickets/new',
           name: 'admin-ticket-new',
           component: AdminMaterialsView,
-          meta: { entity: 'tickets' },
+          meta: { adminEntity: 'tickets', pageMode: 'create' },
         },
         {
           path: 'tickets/:id',
           name: 'admin-ticket-edit',
           component: AdminMaterialsView,
-          meta: { entity: 'tickets' },
+          meta: { adminEntity: 'tickets', pageMode: 'edit' },
         },
         {
           path: 'exams',
           name: 'admin-exams',
           component: AdminMaterialsView,
-          meta: { entity: 'exams' },
+          meta: { adminEntity: 'exams', pageMode: 'list' },
         },
         {
           path: 'exams/new',
           name: 'admin-exam-new',
           component: AdminMaterialsView,
-          meta: { entity: 'exams' },
+          meta: { adminEntity: 'exams', pageMode: 'create' },
         },
         {
           path: 'exams/:id',
           name: 'admin-exam-edit',
           component: AdminMaterialsView,
-          meta: { entity: 'exams' },
+          meta: { adminEntity: 'exams', pageMode: 'edit' },
         },
         { path: 'statistics', name: 'admin-statistics', component: AdminStatisticsView },
         {
