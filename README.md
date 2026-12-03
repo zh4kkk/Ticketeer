@@ -91,6 +91,10 @@ docker compose stop db
 dotnet build backend/backend.csproj
 dotnet build backend/backend.csproj --configuration Release
 
+# Тесты создают отдельные временные базы и удаляют их после каждого сценария.
+TICKETEER_TEST_POSTGRES='Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres' \
+  dotnet test backend.Tests/backend.Tests.csproj
+
 cd frontend
 pnpm format
 pnpm type-check

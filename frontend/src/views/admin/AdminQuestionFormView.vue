@@ -137,6 +137,11 @@ async function save(): Promise<void> {
     error.value = 'Заполните текст каждого варианта ответа.'
     return
   }
+  const normalizedOptions = options.value.map((option) => option.text.trim().toLocaleLowerCase())
+  if (new Set(normalizedOptions).size !== normalizedOptions.length) {
+    error.value = 'Варианты ответа не должны повторяться.'
+    return
+  }
   if (
     correctOptionKey.value === null ||
     !options.value.some((o) => o.key === correctOptionKey.value)
@@ -218,7 +223,7 @@ onBeforeUnmount(() => {
           />
         </label>
         <div>
-          <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold">Варианты ответа</h2>
             <button type="button" class="app-button-secondary" :disabled="saving" @click="add">
               Добавить
@@ -227,7 +232,7 @@ onBeforeUnmount(() => {
           <div
             v-for="(option, index) in options"
             :key="option.key"
-            class="mt-2 flex items-center gap-2"
+            class="mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
           >
             <input
               v-model="correctOptionKey"
@@ -247,7 +252,7 @@ onBeforeUnmount(() => {
             />
             <button
               type="button"
-              class="app-button-danger"
+              class="app-button-danger col-start-2 justify-self-start sm:col-start-3 sm:row-start-1"
               :disabled="saving"
               @click="remove(index)"
             >
@@ -255,7 +260,7 @@ onBeforeUnmount(() => {
             </button>
           </div>
         </div>
-        <div class="flex gap-3">
+        <div class="flex flex-wrap gap-3">
           <AppButton type="submit" :loading="saving">Сохранить</AppButton>
           <RouterLink class="app-button-secondary" :to="{ name: 'admin-questions' }"
             >Отмена</RouterLink

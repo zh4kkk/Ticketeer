@@ -4,8 +4,7 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const activeSection = (
-  section:
-    'home' | 'topics' | 'tickets' | 'exams' | 'questions' | 'history' | 'statistics' | 'profile',
+  section: 'home' | 'topics' | 'exams' | 'history' | 'statistics',
 ): boolean => {
   const name = String(route.name ?? '')
   if (section === 'home') return name === 'cashier-home'
@@ -32,21 +31,9 @@ const activeSection = (
         >
         <RouterLink
           class="nav-link"
-          :class="{ 'nav-link-active': activeSection('tickets') }"
-          to="/cashier/tickets"
-          >Тренировочные билеты</RouterLink
-        >
-        <RouterLink
-          class="nav-link"
           :class="{ 'nav-link-active': activeSection('exams') }"
           to="/cashier/exams"
           >Экзамены</RouterLink
-        >
-        <RouterLink
-          class="nav-link"
-          :class="{ 'nav-link-active': activeSection('questions') }"
-          to="/cashier/questions"
-          >Вопросы</RouterLink
         >
         <RouterLink
           class="nav-link"
@@ -59,12 +46,6 @@ const activeSection = (
           :class="{ 'nav-link-active': activeSection('statistics') }"
           :to="{ name: 'cashier-statistics' }"
           >Статистика</RouterLink
-        >
-        <RouterLink
-          class="nav-link"
-          :class="{ 'nav-link-active': activeSection('profile') }"
-          :to="{ name: 'cashier-profile' }"
-          >Профиль</RouterLink
         >
       </nav>
       <main class="min-w-0 flex-1"><RouterView /></main>

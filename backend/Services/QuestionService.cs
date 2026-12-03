@@ -201,6 +201,14 @@ public sealed class QuestionService(AppDbContext db)
             throw new ValidationException("A question must contain exactly one correct answer.");
         }
 
+        if (options
+            .Select(option => NormalizeText(option.Text))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count() != options.Count)
+        {
+            throw new ValidationException("Answer options must be unique.");
+        }
+
         foreach (var option in options)
         {
             var optionText = NormalizeText(option.Text);

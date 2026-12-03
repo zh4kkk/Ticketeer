@@ -29,5 +29,20 @@ function logout(): void {
         <AppButton variant="secondary" @click="logout">Выйти</AppButton>
       </div>
     </div>
+    <nav
+      v-if="auth.isCashier"
+      aria-label="Быстрые действия кассира"
+      class="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 pb-3 sm:px-6 lg:px-8"
+    >
+      <RouterLink class="nav-link" active-class="nav-link-active" to="/cashier/questions"
+        >Поиск вопросов</RouterLink
+      >
+      <RouterLink class="nav-link" active-class="nav-link-active" to="/cashier/tickets"
+        >Поиск билетов</RouterLink
+      >
+      <RouterLink class="nav-link" active-class="nav-link-active" to="/cashier/profile"
+        >Личный профиль</RouterLink
+      >
+    </nav>
   </header>
 </template>
