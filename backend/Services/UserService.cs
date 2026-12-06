@@ -118,7 +118,14 @@ public sealed class UserService(AppDbContext db)
     public static string NormalizeLogin(string login) => login.Trim().ToUpperInvariant();
 
     public static CurrentUserResponse ToCurrentUserResponse(User user) =>
-        new(user.Id, user.Login, user.FullName, user.Role.ToString(), user.GroupId, user.Group?.Name);
+        new(
+            user.Id,
+            user.Login,
+            user.FullName,
+            user.Role.ToString(),
+            user.GroupId,
+            user.Group?.Name,
+            DateTimeOffset.UtcNow);
 
     private static UserResponse ToResponse(User user) =>
         new(user.Id, user.Login, user.FullName, user.Role.ToString(), user.GroupId, user.Group?.Name, user.IsActive, user.CreatedAt);

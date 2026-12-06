@@ -622,6 +622,7 @@ public sealed class AttemptService(AppDbContext db)
             attempt.CorrectAnswers,
             attempt.WrongAnswers,
             attempt.IsPassed,
+            DateTimeOffset.UtcNow,
             attempt.AttemptQuestions
                 .OrderBy(x => x.Position)
                 .Select(question =>

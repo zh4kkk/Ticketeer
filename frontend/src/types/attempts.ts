@@ -38,6 +38,7 @@ export interface AttemptResponse {
   correctAnswers: number
   wrongAnswers: number
   isPassed: boolean | null
+  serverTime: string
   questions: AttemptQuestionResponse[]
 }
 

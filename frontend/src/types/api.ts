@@ -8,6 +8,7 @@ export interface LoginRequest {
 export interface LoginResponse {
   token: string
   expiresAt: string
+  serverTime: string
 }
 
 export interface CurrentUserResponse {
@@ -17,6 +18,7 @@ export interface CurrentUserResponse {
   role: UserRole
   groupId: number | null
   groupName: string | null
+  serverTime: string
 }
 
 export interface PagedResponse<T> {

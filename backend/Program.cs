@@ -111,3 +111,5 @@ static int RequirePositiveInt(IConfiguration configuration, string key)
         ? result
         : throw new InvalidOperationException($"Configuration '{key}' must be a positive integer.");
 }
+
+public partial class Program;

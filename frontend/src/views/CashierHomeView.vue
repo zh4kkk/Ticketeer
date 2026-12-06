@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { getCatalogTopics } from '@/api/catalog'
 import { getInProgressAttempts } from '@/api/attempts'
 import { ApiAbortError, ApiError } from '@/api/http'
@@ -11,9 +10,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { CatalogTopicResponse } from '@/types/catalog'
 import { AttemptKindValue, AttemptSourceValue, type AttemptHistoryItem } from '@/types/attempts'
 const auth = useAuthStore()
-const router = useRouter()
 const topics = ref<CatalogTopicResponse[]>([])
-const search = ref('')
 const loading = ref(false)
 const error = ref('')
 const attempts = ref<AttemptHistoryItem[]>([])
@@ -40,10 +37,6 @@ async function loadTopics(): Promise<void> {
   } finally {
     if (id === requestId) loading.value = false
   }
-}
-function searchQuestions(): void {
-  const value = search.value.trim().slice(0, 200)
-  void router.push({ name: 'cashier-questions', query: value ? { search: value } : {} })
 }
 onMounted(loadTopics)
 async function loadAttempts(): Promise<void> {
@@ -94,28 +87,6 @@ onBeforeUnmount(() => {
         Группа: <span class="font-medium text-ink">{{ auth.user.groupName }}</span>
       </p>
     </div>
-    <form
-      class="rounded-app border border-line bg-surface p-5 shadow-sm"
-      @submit.prevent="searchQuestions"
-    >
-      <label for="home-search" class="mb-2 block text-sm font-semibold text-ink"
-        >Найти учебный вопрос</label
-      >
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <input
-          id="home-search"
-          v-model="search"
-          class="app-input"
-          maxlength="200"
-          placeholder="Введите текст вопроса"
-        /><button
-          type="submit"
-          class="rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-        >
-          Искать вопросы
-        </button>
-      </div>
-    </form>
     <div class="flex flex-wrap gap-3">
       <RouterLink
         class="rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"

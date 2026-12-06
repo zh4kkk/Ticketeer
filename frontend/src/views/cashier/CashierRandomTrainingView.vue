@@ -11,6 +11,7 @@ import type { CatalogTopicResponse } from '@/types/catalog'
 import { parsePositiveInt } from '@/utils/routeQuery'
 import { getSessionGeneration } from '@/api/session'
 import { isUncertainMutationError } from '@/utils/attempts'
+import { attemptStartPending, runAttemptStart } from '@/utils/attemptStartGuard'
 
 const route = useRoute()
 const router = useRouter()
@@ -18,7 +19,7 @@ const topics = ref<CatalogTopicResponse[]>([])
 const selectedTopicId = ref(parsePositiveInt(route.query.topicId)?.toString() ?? '')
 const questionCount = ref<number | string>(1)
 const loading = ref(true)
-const starting = ref(false)
+const starting = attemptStartPending
 const error = ref('')
 const startUncertain = ref(false)
 const topicsError = ref('')
@@ -81,11 +82,12 @@ async function start(): Promise<void> {
   }
   const operation = ++startRequestId
   const operationSession = getSessionGeneration()
-  starting.value = true
   error.value = ''
   startUncertain.value = false
   try {
-    const response = await startRandomTraining({ topicId, questionCount: count })
+    const response = await runAttemptStart(() =>
+      startRandomTraining({ topicId, questionCount: count }),
+    )
     if (destroyed || operation !== startRequestId || operationSession !== getSessionGeneration())
       return
     await router.push({ name: 'cashier-attempt', params: { id: response.id } })
@@ -98,9 +100,6 @@ async function start(): Promise<void> {
       : e instanceof ApiError
         ? e.message
         : 'Не удалось начать тренировку.'
-  } finally {
-    if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
-      starting.value = false
   }
 }
 

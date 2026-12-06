@@ -89,7 +89,6 @@ export function clearSession(): void {
   }
 }
 
-export function isSessionExpired(expiresAt: string): boolean {
-  const timestamp = Date.parse(expiresAt)
-  return !Number.isFinite(timestamp) || timestamp <= Date.now()
+export function isSessionExpiryValid(expiresAt: string): boolean {
+  return Number.isFinite(Date.parse(expiresAt))
 }

@@ -12,13 +12,14 @@ import type { CatalogExamResponse } from '@/types/catalog'
 import { parsePositiveInt } from '@/utils/routeQuery'
 import { getSessionGeneration } from '@/api/session'
 import { isUncertainMutationError } from '@/utils/attempts'
+import { attemptStartPending, runAttemptStart } from '@/utils/attemptStartGuard'
 const route = useRoute()
 const router = useRouter()
 const item = ref<CatalogExamResponse | null>(null)
 const loading = ref(false)
 const error = ref('')
 const startError = ref('')
-const starting = ref(false)
+const starting = attemptStartPending
 const startUncertain = ref(false)
 let controller: AbortController | null = null
 let requestId = 0
@@ -62,8 +63,6 @@ async function load() {
 watch(
   () => route.params.id,
   () => {
-    startRequestId += 1
-    starting.value = false
     startError.value = ''
     startUncertain.value = false
     void load()
@@ -82,11 +81,10 @@ async function beginExam(): Promise<void> {
   const operation = ++startRequestId
   const operationSession = getSessionGeneration()
   const examId = item.value.id
-  starting.value = true
   startError.value = ''
   startUncertain.value = false
   try {
-    const response = await startExam(examId)
+    const response = await runAttemptStart(() => startExam(examId))
     if (
       destroyed ||
       operation !== startRequestId ||
@@ -104,9 +102,6 @@ async function beginExam(): Promise<void> {
       : e instanceof ApiError
         ? e.message
         : 'Не удалось начать экзамен.'
-  } finally {
-    if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
-      starting.value = false
   }
 }
 </script>

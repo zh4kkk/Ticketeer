@@ -14,6 +14,7 @@ public sealed class CreateUserRequest
 
     [Required]
     [MinLength(8)]
+    [MaxLength(200)]
     public string Password { get; set; } = string.Empty;
 
     public int? GroupId { get; set; }
@@ -39,6 +40,7 @@ public sealed class ResetPasswordRequest
 {
     [Required]
     [MinLength(8)]
+    [MaxLength(200)]
     public string Password { get; set; } = string.Empty;
 }
 

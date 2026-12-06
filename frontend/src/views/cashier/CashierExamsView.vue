@@ -13,6 +13,7 @@ import type { PagedResponse } from '@/types/api'
 import { parsePage, parseSearch } from '@/utils/routeQuery'
 import { getSessionGeneration } from '@/api/session'
 import { isUncertainMutationError } from '@/utils/attempts'
+import { attemptStartPending, runAttemptStart } from '@/utils/attemptStartGuard'
 const route = useRoute()
 const router = useRouter()
 const pageSize = 20
@@ -20,7 +21,7 @@ const search = ref('')
 const result = ref<PagedResponse<CatalogExamResponse> | null>(null)
 const loading = ref(false)
 const error = ref('')
-const startingRandom = ref(false)
+const startingRandom = attemptStartPending
 const randomError = ref('')
 const randomUncertain = ref(false)
 let controller: AbortController | null = null
@@ -80,11 +81,10 @@ async function startRandom(): Promise<void> {
     return
   const operation = ++startRequestId
   const operationSession = getSessionGeneration()
-  startingRandom.value = true
   randomError.value = ''
   randomUncertain.value = false
   try {
-    const response = await startRandomExam()
+    const response = await runAttemptStart(startRandomExam)
     if (destroyed || operation !== startRequestId || operationSession !== getSessionGeneration())
       return
     await router.push({ name: 'cashier-attempt', params: { id: response.id } })
@@ -97,9 +97,6 @@ async function startRandom(): Promise<void> {
       : e instanceof ApiError
         ? e.message
         : 'Не удалось начать случайный экзамен.'
-  } finally {
-    if (!destroyed && operation === startRequestId && operationSession === getSessionGeneration())
-      startingRandom.value = false
   }
 }
 function changePage(p: number) {
@@ -109,8 +106,6 @@ function changePage(p: number) {
 watch(
   () => route.query,
   () => {
-    startRequestId += 1
-    startingRandom.value = false
     randomError.value = ''
     randomUncertain.value = false
     search.value = q()

@@ -4,7 +4,7 @@ import { getCurrentUser, login as loginRequest } from '@/api/auth'
 import { ApiError } from '@/api/http'
 import {
   clearSession,
-  isSessionExpired,
+  isSessionExpiryValid,
   readSession,
   SessionStorageError,
   setSessionGeneration,
@@ -39,9 +39,7 @@ export const useAuthStore = defineStore('auth', () => {
   let loginPromise: Promise<CurrentUserResponse> | null = null
   setSessionGeneration(generation)
 
-  const isAuthenticated = computed(() =>
-    Boolean(token.value && expiresAt.value && user.value && !isSessionExpired(expiresAt.value)),
-  )
+  const isAuthenticated = computed(() => Boolean(token.value && expiresAt.value && user.value))
   const isAdmin = computed(() => isAuthenticated.value && user.value?.role === 'Admin')
   const isCashier = computed(() => isAuthenticated.value && user.value?.role === 'Cashier')
 
@@ -65,26 +63,30 @@ export const useAuthStore = defineStore('auth', () => {
     sessionEndReason.value = reason
   }
 
-  function scheduleExpiry(sessionGeneration: number, value: string): void {
+  function scheduleExpiry(sessionGeneration: number, value: string, serverTime: string): void {
     clearExpiryTimer()
     const timestamp = Date.parse(value)
-    if (!Number.isFinite(timestamp)) {
+    const synchronizedServerTime = Date.parse(serverTime)
+    if (!Number.isFinite(timestamp) || !Number.isFinite(synchronizedServerTime)) {
       endSession('expired')
       return
     }
-    const remaining = timestamp - Date.now()
+    const deadline = performance.now() + Math.max(0, timestamp - synchronizedServerTime)
+    const scheduleNext = (): void => {
+      if (sessionGeneration !== generation) return
+      const remaining = deadline - performance.now()
+      if (remaining <= 0) {
+        endSession('expired')
+        return
+      }
+      expiryTimer = setTimeout(scheduleNext, Math.min(remaining, MAX_TIMEOUT))
+    }
+    const remaining = deadline - performance.now()
     if (remaining <= 0) {
       if (sessionGeneration === generation) endSession('expired')
       return
     }
-    expiryTimer = setTimeout(
-      () => {
-        if (sessionGeneration !== generation) return
-        if (isSessionExpired(value)) endSession('expired')
-        else scheduleExpiry(sessionGeneration, value)
-      },
-      Math.min(remaining, MAX_TIMEOUT),
-    )
+    expiryTimer = setTimeout(scheduleNext, Math.min(remaining, MAX_TIMEOUT))
   }
 
   function supportedUser(value: CurrentUserResponse): boolean {
@@ -93,9 +95,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   function ensureSessionActive(): boolean {
     if (!token.value || !expiresAt.value) return false
-    if (!isSessionExpired(expiresAt.value)) return true
-    endSession('expired')
-    return false
+    return true
   }
 
   async function initializeSession(force = false): Promise<void> {
@@ -107,9 +107,8 @@ export const useAuthStore = defineStore('auth', () => {
       initializationError.value = null
       sessionEndReason.value = null
       const stored = readSession()
-      if (!stored || isSessionExpired(stored.expiresAt)) {
+      if (!stored || !isSessionExpiryValid(stored.expiresAt)) {
         clearState()
-        if (stored) sessionEndReason.value = 'expired'
         isInitialized.value = true
         isInitializing.value = false
         return
@@ -120,13 +119,9 @@ export const useAuthStore = defineStore('auth', () => {
       try {
         const profile = await getCurrentUser()
         if (operationGeneration !== generation) return
-        if (isSessionExpired(stored.expiresAt)) {
-          endSession('expired')
-          return
-        }
         if (!supportedUser(profile)) throw new ApiError('Сервер вернул неподдерживаемую роль.', 401)
         user.value = profile
-        scheduleExpiry(operationGeneration, stored.expiresAt)
+        scheduleExpiry(operationGeneration, stored.expiresAt, profile.serverTime)
       } catch (error) {
         if (operationGeneration !== generation) return
         if (error instanceof ApiError && error.status === 401) {
@@ -185,7 +180,10 @@ export const useAuthStore = defineStore('auth', () => {
     sessionEndReason.value = null
     const response = await loginRequest(credentials)
     if (sessionGeneration !== generation) throw new ApiError('Сессия была изменена.', 0)
-    if (isSessionExpired(response.expiresAt))
+    if (
+      !isSessionExpiryValid(response.expiresAt) ||
+      Date.parse(response.expiresAt) <= Date.parse(response.serverTime)
+    )
       throw new ApiError('Сервер вернул уже истёкший токен.', 0)
     try {
       writeSession({ token: response.token, expiresAt: response.expiresAt })
@@ -198,15 +196,11 @@ export const useAuthStore = defineStore('auth', () => {
         throw new AuthProfileError(error instanceof Error ? error.message : undefined)
       }
       if (sessionGeneration !== generation) throw new ApiError('Сессия была изменена.', 0)
-      if (isSessionExpired(response.expiresAt)) {
-        endSession('expired')
-        throw new AuthProfileError('Срок действия сессии истёк во время входа.')
-      }
       if (!supportedUser(profile))
         throw new AuthProfileError('Сервер вернул неподдерживаемую роль.')
       user.value = profile
       isInitialized.value = true
-      scheduleExpiry(sessionGeneration, response.expiresAt)
+      scheduleExpiry(sessionGeneration, response.expiresAt, profile.serverTime)
       return profile
     } catch (error) {
       if (sessionGeneration === generation) clearState()

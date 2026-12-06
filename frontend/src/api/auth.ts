@@ -10,7 +10,8 @@ function isLoginResponse(value: unknown): value is LoginResponse {
     typeof value === 'object' &&
     value !== null &&
     typeof (value as Record<string, unknown>).token === 'string' &&
-    typeof (value as Record<string, unknown>).expiresAt === 'string'
+    typeof (value as Record<string, unknown>).expiresAt === 'string' &&
+    typeof (value as Record<string, unknown>).serverTime === 'string'
   )
 }
 
@@ -23,7 +24,8 @@ function isCurrentUser(value: unknown): value is CurrentUserResponse {
     typeof candidate.fullName === 'string' &&
     isRole(candidate.role) &&
     (typeof candidate.groupId === 'number' || candidate.groupId === null) &&
-    (typeof candidate.groupName === 'string' || candidate.groupName === null)
+    (typeof candidate.groupName === 'string' || candidate.groupName === null) &&
+    typeof candidate.serverTime === 'string'
   )
 }
 

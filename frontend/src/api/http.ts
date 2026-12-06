@@ -1,4 +1,4 @@
-import { getSessionGeneration, isSessionExpired, readSession } from './session'
+import { getSessionGeneration, readSession } from './session'
 import type { ApiErrorBody } from '@/types/api'
 
 export type ResponseType = 'json' | 'empty'
@@ -124,14 +124,6 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
 
   const session = auth ? readSession() : null
   const requestGeneration = getSessionGeneration()
-  if (session?.token && isSessionExpired(session.expiresAt)) {
-    unauthorizedHandler?.({
-      token: session.token,
-      generation: requestGeneration,
-      url: normalizedUrl,
-    })
-    throw new ApiError('Срок действия сессии истёк.', 401)
-  }
   headers.delete('Authorization')
   if (session?.token) headers.set('Authorization', `Bearer ${session.token}`)
 

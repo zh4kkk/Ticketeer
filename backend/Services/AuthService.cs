@@ -44,7 +44,10 @@ public sealed class AuthService(AppDbContext db, JwtOptions jwtOptions)
             expires: expiresAt.UtcDateTime,
             signingCredentials: credentials);
 
-        return new LoginResponse(new JwtSecurityTokenHandler().WriteToken(token), expiresAt);
+        return new LoginResponse(
+            new JwtSecurityTokenHandler().WriteToken(token),
+            expiresAt,
+            new DateTimeOffset(now, TimeSpan.Zero));
     }
 
     public async Task<CurrentUserResponse?> GetCurrentUserAsync(int userId, CancellationToken cancellationToken)

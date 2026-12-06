@@ -9,10 +9,14 @@ public sealed class LoginRequest
     public string Login { get; set; } = string.Empty;
 
     [Required]
+    [MaxLength(200)]
     public string Password { get; set; } = string.Empty;
 }
 
-public sealed record LoginResponse(string Token, DateTimeOffset ExpiresAt);
+public sealed record LoginResponse(
+    string Token,
+    DateTimeOffset ExpiresAt,
+    DateTimeOffset ServerTime);
 
 public sealed record CurrentUserResponse(
     int Id,
@@ -20,4 +24,5 @@ public sealed record CurrentUserResponse(
     string FullName,
     string Role,
     int? GroupId,
-    string? GroupName);
+    string? GroupName,
+    DateTimeOffset ServerTime);

@@ -25,7 +25,9 @@ const syncReason = ref<SyncReason | null>(null)
 const error = ref('')
 const submitError = ref('')
 const syncMessage = ref('')
-const now = ref(Date.now())
+const monotonicNow = ref(performance.now())
+const synchronizedRemainingMs = ref<number | null>(null)
+let synchronizedAt = performance.now()
 let readController: AbortController | null = null
 let lifecycleId = 0
 let readId = 0
@@ -49,12 +51,13 @@ const isFinished = computed(
 const answeredCount = computed(
   () => attempt.value?.questions.filter((question) => question.answeredAt).length ?? 0,
 )
-const deadline = computed(() => {
-  if (!attempt.value?.timeLimitSeconds) return null
-  return Date.parse(attempt.value.startedAt) + attempt.value.timeLimitSeconds * 1000
-})
 const remainingSeconds = computed(() =>
-  deadline.value ? Math.max(0, Math.ceil((deadline.value - now.value) / 1000)) : null,
+  synchronizedRemainingMs.value === null
+    ? null
+    : Math.max(
+        0,
+        Math.ceil((synchronizedRemainingMs.value - (monotonicNow.value - synchronizedAt)) / 1000),
+      ),
 )
 const formattedRemaining = computed(() => {
   if (remainingSeconds.value === null) return ''
@@ -96,7 +99,11 @@ function isCurrent(life: number, value: number, session: number): boolean {
   )
 }
 
-function applyAttempt(response: AttemptResponse, preferredQuestionId?: number): void {
+function applyAttempt(
+  response: AttemptResponse,
+  preferredQuestionId?: number,
+  roundTripMilliseconds = 0,
+): void {
   if (response.status !== AttemptStatusValue.InProgress) {
     clearTimeoutRetry()
     syncAfterPost = false
@@ -112,7 +119,18 @@ function applyAttempt(response: AttemptResponse, preferredQuestionId?: number): 
   else currentIndex.value = Math.min(currentIndex.value, Math.max(0, response.questions.length - 1))
   const selected = response.questions[currentIndex.value]
   if (selected?.answeredAt || selectedOption.value === null || !selected) syncSelection()
-  now.value = Date.now()
+  synchronizedAt = performance.now()
+  monotonicNow.value = synchronizedAt
+  if (response.timeLimitSeconds === null) {
+    synchronizedRemainingMs.value = null
+  } else {
+    const deadline = Date.parse(response.startedAt) + response.timeLimitSeconds * 1000
+    const serverTime = Date.parse(response.serverTime)
+    synchronizedRemainingMs.value =
+      Number.isFinite(deadline) && Number.isFinite(serverTime)
+        ? Math.max(0, deadline - serverTime - Math.max(0, roundTripMilliseconds) / 2)
+        : 0
+  }
   updateTimer()
 }
 
@@ -143,9 +161,11 @@ async function readAttempt(background = false, reason: SyncReason | null = null)
   readController = currentController
   activeRead = (async () => {
     try {
+      const requestStartedAt = performance.now()
       const response = await getAttempt(value, currentController.signal)
+      const roundTripMilliseconds = performance.now() - requestStartedAt
       if (!isCurrent(life, value, operationSession) || operationId !== readId) return false
-      applyAttempt(response)
+      applyAttempt(response, undefined, roundTripMilliseconds)
       if (!background) error.value = ''
       if (
         response.status !== AttemptStatusValue.InProgress ||
@@ -268,7 +288,7 @@ async function submit(): Promise<void> {
   )
     return
   if (!question.options.some((option) => option.position === selectedOption.value)) return
-  if (isExam.value && deadline.value !== null && Date.now() >= deadline.value) {
+  if (isExam.value && remainingSeconds.value === 0) {
     phase.value = 'requiresSync'
     syncReason.value = 'timeout'
     await synchronize('timeout')
@@ -282,11 +302,13 @@ async function submit(): Promise<void> {
   pendingQuestionId = questionId
   const operationSession = getSessionGeneration()
   try {
+    const requestStartedAt = performance.now()
     const response = await submitAttemptAnswer(value, questionId, {
       selectedOptionPosition: submittedPosition,
     })
+    const roundTripMilliseconds = performance.now() - requestStartedAt
     if (!isCurrent(life, value, operationSession)) return
-    applyAttempt(response, questionId)
+    applyAttempt(response, questionId, roundTripMilliseconds)
     pendingQuestionId = null
     phase.value = 'ready'
     if (!syncAfterPost) syncReason.value = null
@@ -339,7 +361,7 @@ function updateTimer(): void {
       stopTimer()
       return
     }
-    now.value = Date.now()
+    monotonicNow.value = performance.now()
     if (remainingSeconds.value !== 0) return
     stopTimer()
     if (phase.value === 'submitting') {
@@ -377,7 +399,7 @@ function clearTimeoutRetry(): void {
 }
 
 function handleVisibility(): void {
-  now.value = Date.now()
+  monotonicNow.value = performance.now()
   if (
     document.visibilityState !== 'visible' ||
     attempt.value?.status !== AttemptStatusValue.InProgress ||
@@ -418,7 +440,7 @@ watch(
     syncMessage.value = ''
     phase.value = 'loading'
     timeoutRefreshes = 0
-    now.value = Date.now()
+    monotonicNow.value = performance.now()
     stopTimer()
     void load()
   },
@@ -426,6 +448,7 @@ watch(
 )
 onMounted(() => {
   document.addEventListener('visibilitychange', handleVisibility)
+  window.addEventListener('online', handleVisibility)
 })
 onBeforeUnmount(() => {
   destroyed = true
@@ -436,6 +459,7 @@ onBeforeUnmount(() => {
   clearTimeoutRetry()
   stopTimer()
   document.removeEventListener('visibilitychange', handleVisibility)
+  window.removeEventListener('online', handleVisibility)
 })
 </script>
 

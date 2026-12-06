@@ -34,4 +34,5 @@ public sealed record AttemptResponse(
     int CorrectAnswers,
     int WrongAnswers,
     bool? IsPassed,
+    DateTimeOffset ServerTime,
     IReadOnlyList<AttemptQuestionResponse> Questions);
