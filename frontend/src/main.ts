@@ -6,8 +6,8 @@ import App from './App.vue'
 import router from './router'
 import { registerUnauthorizedHandler } from './api/http'
 import { useAuthStore } from './stores/auth'
-import 'virtual:uno.css'
 import './assets/main.css'
+import 'virtual:uno.css'
 
 const app = createApp(App)
 const pinia = createPinia()

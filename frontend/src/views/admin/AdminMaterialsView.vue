@@ -264,8 +264,8 @@ onBeforeUnmount(() => {
   <section class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-sm font-semibold uppercase tracking-wider text-brand">Учебные материалы</p>
-        <h1 class="mt-1 text-3xl font-bold">
+        <p class="page-eyebrow">Учебные материалы</p>
+        <h1 class="page-title">
           {{
             mode === 'list'
               ? listTitle
@@ -366,14 +366,14 @@ onBeforeUnmount(() => {
             class="rounded-app border border-line bg-surface p-4"
           >
             <div class="flex flex-wrap justify-between gap-3">
-              <div>
-                <h2 class="font-semibold">{{ item.title }}</h2>
-                <p class="text-sm text-muted">
+              <div class="min-w-0 flex-1">
+                <h2 class="break-words font-semibold">{{ item.title }}</h2>
+                <p class="mt-1 break-words text-sm leading-6 text-muted">
                   {{ item.description || 'Без описания' }} · вопросов: {{ item.questionCount }} ·
                   создан {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
                 </p>
               </div>
-              <div class="flex gap-2">
+              <div class="flex flex-wrap gap-2">
                 <RouterLink
                   class="app-button-secondary"
                   :to="{

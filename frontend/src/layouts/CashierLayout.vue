@@ -1,54 +1,57 @@
 <script setup lang="ts">
-import AppHeader from '@/components/AppHeader.vue'
 import { useRoute } from 'vue-router'
+import AppHeader from '@/components/AppHeader.vue'
+import AppIcon from '@/components/AppIcon.vue'
 
 const route = useRoute()
-const activeSection = (
-  section: 'home' | 'topics' | 'exams' | 'history' | 'statistics',
-): boolean => {
+const links = [
+  { label: 'Главная', name: 'cashier-home', section: 'home', icon: 'home' },
+  { label: 'Темы', name: 'cashier-topics', section: 'topics', icon: 'book' },
+  { label: 'Вопросы', name: 'cashier-questions', section: 'questions', icon: 'question' },
+  { label: 'Билеты', name: 'cashier-tickets', section: 'tickets', icon: 'ticket' },
+  { label: 'Экзамены', name: 'cashier-exams', section: 'exams', icon: 'exam' },
+  { label: 'История', name: 'cashier-history', section: 'history', icon: 'history' },
+  { label: 'Статистика', name: 'cashier-statistics', section: 'statistics', icon: 'chart' },
+  { label: 'Профиль', name: 'cashier-profile', section: 'profile', icon: 'profile' },
+] as const
+
+function isActive(section: string): boolean {
   const name = String(route.name ?? '')
   if (section === 'home') return name === 'cashier-home'
-  return name === `cashier-${section}` || name === `cashier-${section.slice(0, -1)}-detail`
+  if (section === 'tickets') return name === 'cashier-tickets' || name === 'cashier-ticket-detail'
+  if (section === 'questions')
+    return name === 'cashier-questions' || name === 'cashier-question-detail'
+  if (section === 'exams') return name === 'cashier-exams' || name === 'cashier-exam-detail'
+  if (section === 'history') return name === 'cashier-history' || name.includes('attempt')
+  return name === `cashier-${section}`
 }
 </script>
 
 <template>
   <div class="min-h-screen bg-canvas text-ink">
     <AppHeader title="Рабочее место кассира" />
-    <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:px-8">
-      <nav aria-label="Навигация кассира" class="flex gap-2 overflow-x-auto lg:w-56 lg:flex-col">
-        <RouterLink
-          class="nav-link"
-          :class="{ 'nav-link-active': activeSection('home') }"
-          to="/cashier"
-          >Главная</RouterLink
+    <div class="app-shell">
+      <aside class="min-w-0 lg:sticky lg:top-40 lg:self-start">
+        <p class="mb-2 hidden px-3 text-xs font-bold uppercase tracking-wider text-muted lg:block">
+          Обучение
+        </p>
+        <nav
+          aria-label="Навигация кассира"
+          class="mb-6 grid grid-cols-2 gap-1 rounded-app border border-line bg-surface p-2 shadow-sm sm:grid-cols-4 lg:mb-0 lg:grid-cols-1"
         >
-        <RouterLink
-          class="nav-link"
-          :class="{ 'nav-link-active': activeSection('topics') }"
-          to="/cashier/topics"
-          >Темы</RouterLink
-        >
-        <RouterLink
-          class="nav-link"
-          :class="{ 'nav-link-active': activeSection('exams') }"
-          to="/cashier/exams"
-          >Экзамены</RouterLink
-        >
-        <RouterLink
-          class="nav-link"
-          :class="{ 'nav-link-active': activeSection('history') }"
-          :to="{ name: 'cashier-history' }"
-          >История</RouterLink
-        >
-        <RouterLink
-          class="nav-link"
-          :class="{ 'nav-link-active': activeSection('statistics') }"
-          :to="{ name: 'cashier-statistics' }"
-          >Статистика</RouterLink
-        >
-      </nav>
-      <main class="min-w-0 flex-1"><RouterView /></main>
+          <RouterLink
+            v-for="link in links"
+            :key="link.name"
+            class="nav-link"
+            :class="{ 'nav-link-active': isActive(link.section) }"
+            :to="{ name: link.name }"
+          >
+            <AppIcon :name="link.icon" class="h-5 w-5 shrink-0" />
+            <span class="truncate">{{ link.label }}</span>
+          </RouterLink>
+        </nav>
+      </aside>
+      <main class="app-content"><RouterView /></main>
     </div>
   </div>
 </template>

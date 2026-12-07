@@ -19,13 +19,13 @@ const canNext = computed(() => props.page < totalPages.value && !props.disabled)
     aria-label="Пагинация"
     class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm text-muted"
   >
-    <span
+    <span class="leading-5"
       >Страница {{ Math.min(page, totalPages) }} из {{ totalPages }} · всего {{ totalCount }}</span
     >
     <div class="flex gap-2">
       <button
         type="button"
-        class="rounded-app border border-line bg-surface px-3 py-2 font-medium text-ink hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50"
+        class="app-button-secondary min-h-10 px-3 py-2"
         :disabled="!canPrevious"
         @click="emit('change', page - 1)"
       >
@@ -33,7 +33,7 @@ const canNext = computed(() => props.page < totalPages.value && !props.disabled)
       </button>
       <button
         type="button"
-        class="rounded-app border border-line bg-surface px-3 py-2 font-medium text-ink hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50"
+        class="app-button-secondary min-h-10 px-3 py-2"
         :disabled="!canNext"
         @click="emit('change', page + 1)"
       >

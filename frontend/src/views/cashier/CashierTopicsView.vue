@@ -69,8 +69,8 @@ onBeforeUnmount(() => {
 <template>
   <section class="space-y-6">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">Учебные материалы</p>
-      <h1 class="mt-2 text-3xl font-bold text-ink">Тематические разделы</h1>
+      <p class="page-eyebrow">Учебные материалы</p>
+      <h1 class="page-title">Тематические разделы</h1>
       <p class="mt-2 text-muted">Выберите тему, чтобы перейти к связанным вопросам или билетам.</p>
     </div>
     <form class="flex flex-col gap-3 sm:flex-row" @submit.prevent="applySearch">
@@ -81,17 +81,8 @@ onBeforeUnmount(() => {
         class="app-input"
         maxlength="200"
         placeholder="Найти тему"
-      /><button
-        class="rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-        type="submit"
-      >
-        Найти</button
-      ><button
-        v-if="search"
-        class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
-        type="button"
-        @click="resetSearch"
-      >
+      /><button class="app-button" type="submit">Найти</button
+      ><button v-if="search" class="app-button-secondary" type="button" @click="resetSearch">
         Сбросить
       </button>
     </form>

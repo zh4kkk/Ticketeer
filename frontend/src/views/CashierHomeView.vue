@@ -6,6 +6,7 @@ import { ApiAbortError, ApiError } from '@/api/http'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
+import AppIcon from '@/components/AppIcon.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { CatalogTopicResponse } from '@/types/catalog'
 import { AttemptKindValue, AttemptSourceValue, type AttemptHistoryItem } from '@/types/attempts'
@@ -80,39 +81,50 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="space-y-8">
-    <div>
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">Рабочее место кассира</p>
-      <h1 class="mt-2 text-3xl font-bold text-ink">Здравствуйте, {{ auth.user?.fullName }}</h1>
+    <div class="rounded-[1.1rem] border border-line bg-surface p-5 shadow-sm sm:p-7">
+      <p class="page-eyebrow">Рабочее место кассира</p>
+      <h1 class="page-title">Здравствуйте, {{ auth.user?.fullName }}</h1>
       <p v-if="auth.user?.groupName" class="mt-2 text-muted">
         Группа: <span class="font-medium text-ink">{{ auth.user.groupName }}</span>
       </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <RouterLink class="app-button" :to="{ name: 'cashier-random-training' }">
+          <AppIcon name="book" class="h-5 w-5" />
+          Случайная тренировка
+        </RouterLink>
+        <RouterLink class="app-button-secondary" :to="{ name: 'cashier-exams' }"
+          >Каталог экзаменов</RouterLink
+        >
+      </div>
     </div>
-    <div class="flex flex-wrap gap-3">
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <RouterLink
-        class="rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-        :to="{ name: 'cashier-random-training' }"
-        >Случайная тренировка</RouterLink
+        v-for="link in [
+          { to: '/cashier/topics', label: 'Темы', text: 'Обзор учебных разделов', icon: 'book' },
+          {
+            to: '/cashier/tickets',
+            label: 'Билеты',
+            text: 'Подготовленные тренировки',
+            icon: 'ticket',
+          },
+          { to: '/cashier/exams', label: 'Экзамены', text: 'Правила и ограничения', icon: 'exam' },
+          {
+            to: '/cashier/questions',
+            label: 'Вопросы',
+            text: 'Поиск по базе вопросов',
+            icon: 'question',
+          },
+        ] as const"
+        :key="link.to"
+        :to="link.to"
+        class="group rounded-app border border-line bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md"
       >
-      <RouterLink
-        class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
-        :to="{ name: 'cashier-exams' }"
-        >Каталог экзаменов</RouterLink
-      >
-      <RouterLink
-        class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
-        :to="{ name: 'cashier-history' }"
-        >История попыток</RouterLink
-      >
-      <RouterLink
-        class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
-        :to="{ name: 'cashier-statistics' }"
-        >Моя статистика</RouterLink
-      >
-      <RouterLink
-        class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
-        :to="{ name: 'cashier-profile' }"
-        >Профиль</RouterLink
-      >
+        <span class="grid h-10 w-10 place-items-center rounded-app bg-brand-soft text-brand">
+          <AppIcon :name="link.icon" class="h-5 w-5" />
+        </span>
+        <h2 class="mt-4 font-semibold text-ink">{{ link.label }}</h2>
+        <p class="mt-1 text-sm leading-6 text-muted">{{ link.text }}</p>
+      </RouterLink>
     </div>
     <section v-if="attemptsLoading || attemptsError || attempts.length" class="space-y-3">
       <div class="flex items-end justify-between gap-3">
@@ -159,21 +171,6 @@ onBeforeUnmount(() => {
         </article>
       </div>
     </section>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <RouterLink
-        v-for="link in [
-          { to: '/cashier/topics', label: 'Темы', text: 'Обзор учебных разделов' },
-          { to: '/cashier/tickets', label: 'Билеты', text: 'Подготовленные тренировки' },
-          { to: '/cashier/exams', label: 'Экзамены', text: 'Правила и ограничения' },
-          { to: '/cashier/questions', label: 'Вопросы', text: 'Поиск по базе вопросов' },
-        ]"
-        :key="link.to"
-        :to="link.to"
-        class="rounded-app border border-line bg-surface p-5 shadow-sm transition hover:border-brand"
-        ><h2 class="font-semibold text-ink">{{ link.label }}</h2>
-        <p class="mt-2 text-sm text-muted">{{ link.text }}</p></RouterLink
-      >
-    </div>
     <div>
       <div class="flex items-end justify-between gap-3">
         <div>

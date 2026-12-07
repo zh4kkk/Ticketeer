@@ -167,8 +167,8 @@ onBeforeUnmount(() => {
 <template>
   <section class="space-y-6">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">Обучение</p>
-      <h1 class="mt-2 text-3xl font-bold text-ink">История попыток</h1>
+      <p class="page-eyebrow">Обучение</p>
+      <h1 class="page-title">История попыток</h1>
       <p class="mt-2 text-muted">Все ваши тренировки и экзамены.</p>
     </div>
 
@@ -203,19 +203,8 @@ onBeforeUnmount(() => {
         </select>
       </label>
       <div class="flex flex-wrap gap-3 md:col-span-3">
-        <button
-          class="rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-          type="submit"
-        >
-          Применить
-        </button>
-        <button
-          class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
-          type="button"
-          @click="resetFilters"
-        >
-          Сбросить
-        </button>
+        <button class="app-button" type="submit">Применить</button>
+        <button class="app-button-secondary" type="button" @click="resetFilters">Сбросить</button>
       </div>
     </form>
 

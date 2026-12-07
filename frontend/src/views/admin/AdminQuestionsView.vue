@@ -119,8 +119,8 @@ onBeforeUnmount(() => {
   <section class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-sm font-semibold uppercase tracking-wider text-brand">Учебные материалы</p>
-        <h1 class="mt-1 text-3xl font-bold">Вопросы</h1>
+        <p class="page-eyebrow">Учебные материалы</p>
+        <h1 class="page-title">Вопросы</h1>
       </div>
       <RouterLink class="app-button" :to="{ name: 'admin-question-new' }"
         >Создать вопрос</RouterLink

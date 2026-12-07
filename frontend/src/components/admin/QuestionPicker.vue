@@ -87,7 +87,7 @@ const question = (id: number) => props.questions.find((q) => q.id === id)
         <li
           v-for="item in available"
           :key="item.id"
-          class="flex items-start gap-3 rounded-app border border-line p-3"
+          class="flex flex-col items-start gap-3 rounded-app border border-line p-3 sm:flex-row"
         >
           <span class="min-w-0 flex-1 text-sm">{{ item.text }}</span>
           <AppButton
@@ -99,6 +99,7 @@ const question = (id: number) => props.questions.find((q) => q.id === id)
               (max !== null && max !== undefined && modelValue.length >= max)
             "
             @click="add(item.id)"
+            class="shrink-0"
             >{{ selected(item.id) ? 'Добавлен' : 'Добавить' }}</AppButton
           >
         </li>
@@ -113,14 +114,14 @@ const question = (id: number) => props.questions.find((q) => q.id === id)
         <li
           v-for="(id, index) in modelValue"
           :key="id"
-          class="flex items-start gap-2 rounded-app border border-line p-3"
+          class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-app border border-line p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
         >
           <span class="w-6 shrink-0 font-semibold">{{ index + 1 }}.</span
           ><span class="min-w-0 flex-1 text-sm">{{ question(id)?.text || `Вопрос #${id}` }}</span>
-          <div class="flex shrink-0 gap-1">
+          <div class="col-start-2 flex flex-wrap gap-2 sm:col-start-3 sm:row-start-1">
             <button
               type="button"
-              class="text-secondary"
+              class="min-h-8 min-w-8 rounded-md text-secondary hover:bg-secondary-soft"
               :disabled="disabled || index === 0"
               @click="move(index, -1)"
               aria-label="Вверх"
@@ -128,13 +129,18 @@ const question = (id: number) => props.questions.find((q) => q.id === id)
               ↑</button
             ><button
               type="button"
-              class="text-secondary"
+              class="min-h-8 min-w-8 rounded-md text-secondary hover:bg-secondary-soft"
               :disabled="disabled || index === modelValue.length - 1"
               @click="move(index, 1)"
               aria-label="Вниз"
             >
               ↓</button
-            ><button type="button" class="text-danger" :disabled="disabled" @click="remove(id)">
+            ><button
+              type="button"
+              class="min-h-8 rounded-md px-2 text-danger hover:bg-danger-soft"
+              :disabled="disabled"
+              @click="remove(id)"
+            >
               Удалить
             </button>
           </div>

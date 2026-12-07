@@ -114,8 +114,8 @@ onBeforeUnmount(() => {
 <template>
   <section class="space-y-6">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">Результаты обучения</p>
-      <h1 class="mt-2 text-3xl font-bold text-ink">Моя статистика</h1>
+      <p class="page-eyebrow">Результаты обучения</p>
+      <h1 class="page-title">Моя статистика</h1>
       <p class="mt-2 text-muted">Показатели рассчитаны по завершённым попыткам на сервере.</p>
     </div>
 

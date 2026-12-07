@@ -67,7 +67,7 @@ onBeforeUnmount(() => {
       :retry="load"
     /><EmptyState v-else-if="!item" message="Материал недоступен." />
     <article v-else class="rounded-app border border-line bg-surface p-6 shadow-sm">
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">Учебный вопрос</p>
+      <p class="page-eyebrow">Учебный вопрос</p>
       <p class="mt-2 text-sm font-medium text-secondary">{{ item.topicName }}</p>
       <h1 class="mt-4 text-2xl font-bold leading-8 text-ink">{{ item.text }}</h1>
       <div class="mt-8 space-y-3">

@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="max-w-3xl space-y-5">
-    <h1 class="text-3xl font-bold">{{ editing ? 'Редактирование вопроса' : 'Новый вопрос' }}</h1>
+    <h1 class="page-title">{{ editing ? 'Редактирование вопроса' : 'Новый вопрос' }}</h1>
     <LoadingState v-if="loading" />
     <ErrorState v-else-if="error && !loaded" :message="error" :retry="load" />
     <template v-else-if="loaded">

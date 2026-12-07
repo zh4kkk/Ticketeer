@@ -210,8 +210,8 @@ onBeforeUnmount(() => {
   <section class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-sm font-semibold uppercase tracking-wider text-brand">Администрирование</p>
-        <h1 class="mt-1 text-3xl font-bold">
+        <p class="page-eyebrow">Администрирование</p>
+        <h1 class="page-title">
           {{
             mode === 'list'
               ? sectionTitle

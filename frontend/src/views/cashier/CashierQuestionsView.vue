@@ -113,8 +113,8 @@ onBeforeUnmount(() => {
 <template>
   <section class="space-y-6">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">Учебные материалы</p>
-      <h1 class="mt-2 text-3xl font-bold text-ink">Вопросы</h1>
+      <p class="page-eyebrow">Учебные материалы</p>
+      <h1 class="page-title">Вопросы</h1>
     </div>
     <form
       class="grid gap-3 rounded-app border border-line bg-surface p-4 sm:grid-cols-[2fr_1fr_auto]"
@@ -137,11 +137,7 @@ onBeforeUnmount(() => {
         <option v-for="topicItem in topics" :key="topicItem.id" :value="String(topicItem.id)">
           {{ topicItem.name }}
         </option></select
-      ><button
-        class="rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-        type="submit"
-      >
-        Применить</button
+      ><button class="app-button" type="submit">Применить</button
       ><button
         v-if="search || topicId"
         class="sm:col-span-3 justify-self-start text-sm font-semibold text-secondary hover:underline"

@@ -109,10 +109,10 @@ onBeforeUnmount(() => {
     <ErrorState v-else-if="error" :message="error" :retry="load" />
     <template v-else-if="attempt">
       <div>
-        <p class="text-sm font-semibold uppercase tracking-wider text-brand">
+        <p class="page-eyebrow">
           {{ attempt.kind === AttemptKindValue.Training ? 'Тренировка' : 'Экзамен' }}
         </p>
-        <h1 class="mt-2 text-3xl font-bold text-ink">{{ statusText }}</h1>
+        <h1 class="page-title">{{ statusText }}</h1>
         <p class="mt-2 text-muted">
           {{
             attempt.source === AttemptSourceValue.Prepared

@@ -153,7 +153,7 @@ onBeforeUnmount(() => {
         :to="{ name: 'admin-statistics' }"
         >← К общей статистике</RouterLink
       >
-      <h1 class="mt-2 text-3xl font-bold">Статистика сотрудника</h1>
+      <h1 class="page-title">Статистика сотрудника</h1>
     </div>
     <LoadingState v-if="statisticsLoading" />
     <ErrorState v-else-if="statisticsError" :message="statisticsError" :retry="loadStatistics" />

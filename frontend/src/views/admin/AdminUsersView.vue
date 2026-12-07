@@ -72,8 +72,8 @@ onBeforeUnmount(() => {
   <section class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-sm font-semibold uppercase tracking-wider text-brand">Администрирование</p>
-        <h1 class="mt-1 text-3xl font-bold">Пользователи</h1>
+        <p class="page-eyebrow">Администрирование</p>
+        <h1 class="page-title">Пользователи</h1>
       </div>
       <RouterLink class="app-button" :to="{ name: 'admin-user-new' }">Создать кассира</RouterLink>
     </div>
@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
     <LoadingState v-if="loading" />
     <ErrorState v-else-if="error && !loaded" :message="error" :retry="load" />
     <EmptyState v-else-if="!filtered.length" title="Кассиры не найдены" />
-    <div v-else class="overflow-x-auto rounded-app border border-line bg-surface">
+    <div v-else class="app-table-wrap">
       <table class="w-full text-left text-sm">
         <thead class="bg-canvas">
           <tr>

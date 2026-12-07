@@ -122,10 +122,8 @@ async function beginExam(): Promise<void> {
       :retry="load"
     /><EmptyState v-else-if="!item" message="Материал недоступен." />
     <article v-else class="rounded-app border border-line bg-surface p-6 shadow-sm">
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">
-        Подготовленный экзамен
-      </p>
-      <h1 class="mt-2 text-3xl font-bold text-ink">{{ item.title }}</h1>
+      <p class="page-eyebrow">Подготовленный экзамен</p>
+      <h1 class="page-title">{{ item.title }}</h1>
       <p v-if="item.description" class="mt-5 leading-7 text-muted">{{ item.description }}</p>
       <dl class="mt-6 grid gap-4 sm:grid-cols-3">
         <div>

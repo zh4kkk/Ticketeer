@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
         }"
         >← К истории сотрудника</RouterLink
       >
-      <h1 class="mt-2 text-3xl font-bold">Подробности попытки</h1>
+      <h1 class="page-title">Подробности попытки</h1>
     </div>
     <LoadingState v-if="loading" />
     <ErrorState v-else-if="error" :message="error" :retry="load" />

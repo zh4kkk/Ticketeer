@@ -65,6 +65,9 @@ const formattedRemaining = computed(() => {
   const minutes = Math.floor(remainingSeconds.value / 60)
   return `${minutes}:${String(remainingSeconds.value % 60).padStart(2, '0')}`
 })
+const timerIsUrgent = computed(
+  () => remainingSeconds.value !== null && remainingSeconds.value <= 5 * 60,
+)
 const canAnswer = computed(
   () =>
     !!attempt.value &&
@@ -453,10 +456,10 @@ onBeforeUnmount(() => {
   <section class="space-y-6">
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <p class="text-sm font-semibold uppercase tracking-wider text-brand">
+        <p class="page-eyebrow">
           {{ isExam ? 'Экзамен' : 'Тренировка' }}
         </p>
-        <h1 class="mt-2 text-3xl font-bold text-ink">Прохождение</h1>
+        <h1 class="page-title">Прохождение</h1>
         <p v-if="attempt" class="mt-2 text-sm text-muted">
           {{
             attempt.source === AttemptSourceValue.Prepared
@@ -467,8 +470,14 @@ onBeforeUnmount(() => {
       </div>
       <div
         v-if="isExam && !isFinished && formattedRemaining"
-        class="rounded-app bg-secondary-soft px-4 py-3 text-lg font-bold text-secondary"
+        class="shrink-0 rounded-app border px-4 py-3 text-lg font-bold tabular-nums shadow-sm"
+        :class="
+          timerIsUrgent
+            ? 'border-warning/30 bg-warning-soft text-warning'
+            : 'border-secondary/20 bg-secondary-soft text-secondary'
+        "
         aria-live="polite"
+        aria-label="Оставшееся время экзамена"
       >
         Осталось {{ formattedRemaining }}
       </div>
@@ -515,13 +524,15 @@ onBeforeUnmount(() => {
         v-if="currentQuestion"
         class="rounded-app border border-line bg-surface p-5 shadow-sm sm:p-7"
       >
-        <h2 class="text-xl font-semibold leading-8 text-ink">{{ currentQuestion.questionText }}</h2>
+        <h2 class="break-words text-xl font-semibold leading-8 text-ink">
+          {{ currentQuestion.questionText }}
+        </h2>
         <fieldset class="mt-6 space-y-3" :disabled="!canAnswer">
           <legend class="sr-only">Варианты ответа</legend>
           <label
             v-for="option in currentQuestion.options"
             :key="option.position"
-            class="flex cursor-pointer gap-3 rounded-app border p-4 transition"
+            class="flex cursor-pointer gap-3 rounded-app border p-4 transition hover:border-secondary"
             :class="
               option.isCorrect === true
                 ? 'border-success bg-success-soft'
@@ -541,7 +552,7 @@ onBeforeUnmount(() => {
               :value="option.position"
               :disabled="!!currentQuestion.answeredAt"
             />
-            <span class="min-w-0 text-ink"
+            <span class="min-w-0 break-words leading-6 text-ink"
               ><span class="font-semibold">{{ option.position }}.</span> {{ option.text
               }}<span
                 v-if="

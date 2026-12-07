@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="space-y-6">
-    <h1 class="text-3xl font-bold">Статистика</h1>
+    <h1 class="page-title">Статистика</h1>
     <section class="rounded-app border border-line bg-surface p-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-xl font-semibold">Сотрудники</h2>
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
         class="mt-4"
         title="Сотрудники не найдены"
       />
-      <div v-else class="mt-4 overflow-x-auto">
+      <div v-else class="app-table-wrap mt-4">
         <table class="w-full text-left text-sm">
           <thead>
             <tr>
@@ -234,14 +234,15 @@ onBeforeUnmount(() => {
             </tr>
           </tbody>
         </table>
-        <CatalogPagination
-          :page="users.page"
-          :page-size="users.pageSize"
-          :total-count="users.totalCount"
-          :disabled="usersLoading"
-          @change="changePage"
-        />
       </div>
+      <CatalogPagination
+        v-if="users"
+        :page="users.page"
+        :page-size="users.pageSize"
+        :total-count="users.totalCount"
+        :disabled="usersLoading"
+        @change="changePage"
+      />
     </section>
     <section class="rounded-app border border-line bg-surface p-4">
       <h2 class="text-xl font-semibold">Группы</h2>

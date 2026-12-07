@@ -164,7 +164,7 @@ onBeforeUnmount(() => {
         :to="{ name: 'admin-user-statistics', params: { id: route.params.id } }"
         >← К статистике сотрудника</RouterLink
       >
-      <h1 class="mt-2 text-3xl font-bold">История попыток сотрудника</h1>
+      <h1 class="page-title">История попыток сотрудника</h1>
     </div>
     <form
       class="grid gap-4 rounded-app border border-line bg-surface p-4 md:grid-cols-3"

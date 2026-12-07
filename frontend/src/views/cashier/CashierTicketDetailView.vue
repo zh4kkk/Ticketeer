@@ -122,10 +122,8 @@ async function startTraining(): Promise<void> {
     <article v-else class="rounded-app border border-line bg-surface p-6 shadow-sm">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p class="text-sm font-semibold uppercase tracking-wider text-brand">
-            Тренировочный билет
-          </p>
-          <h1 class="mt-2 text-3xl font-bold text-ink">{{ item.title }}</h1>
+          <p class="page-eyebrow">Тренировочный билет</p>
+          <h1 class="page-title">{{ item.title }}</h1>
         </div>
         <StatusLabel :completed="item.isCompleted" />
       </div>

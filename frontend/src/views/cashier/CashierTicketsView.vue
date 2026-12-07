@@ -131,12 +131,10 @@ onBeforeUnmount(() => {
 <template>
   <section class="space-y-6">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">Практика</p>
-      <h1 class="mt-2 text-3xl font-bold text-ink">Тренировочные билеты</h1>
+      <p class="page-eyebrow">Практика</p>
+      <h1 class="page-title">Тренировочные билеты</h1>
     </div>
-    <RouterLink
-      class="inline-flex rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-      :to="{ name: 'cashier-random-training' }"
+    <RouterLink class="app-button" :to="{ name: 'cashier-random-training' }"
       >Случайная тренировка</RouterLink
     >
     <form
@@ -164,11 +162,7 @@ onBeforeUnmount(() => {
         <option value="">Все</option>
         <option value="true">Пройденные</option>
         <option value="false">Непройденные</option></select
-      ><button
-        class="rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-        type="submit"
-      >
-        Применить</button
+      ><button class="app-button" type="submit">Применить</button
       ><button
         v-if="search || topicId || status"
         class="md:col-span-4 justify-self-start text-sm font-semibold text-secondary hover:underline"

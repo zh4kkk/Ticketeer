@@ -123,8 +123,8 @@ onBeforeUnmount(() => {
 <template>
   <section class="space-y-6">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">Проверка знаний</p>
-      <h1 class="mt-2 text-3xl font-bold text-ink">Экзамены</h1>
+      <p class="page-eyebrow">Проверка знаний</p>
+      <h1 class="page-title">Экзамены</h1>
       <p class="mt-2 text-muted">Подготовленные экзамены с правилами прохождения.</p>
     </div>
     <form class="flex flex-col gap-3 sm:flex-row" @submit.prevent="apply">
@@ -135,29 +135,15 @@ onBeforeUnmount(() => {
         class="app-input"
         maxlength="200"
         placeholder="Поиск экзаменов"
-      /><button
-        class="rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-        type="submit"
-      >
-        Найти</button
-      ><button
-        v-if="search"
-        class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
-        type="button"
-        @click="resetSearch"
-      >
+      /><button class="app-button" type="submit">Найти</button
+      ><button v-if="search" class="app-button-secondary" type="button" @click="resetSearch">
         Сбросить
       </button>
     </form>
     <div class="rounded-app border border-secondary bg-secondary-soft p-4">
       <h2 class="font-semibold text-secondary">Случайный экзамен</h2>
       <p class="mt-1 text-sm text-secondary">10 вопросов, 20 минут и не более двух ошибок.</p>
-      <button
-        class="mt-3 rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-        type="button"
-        :disabled="startingRandom"
-        @click="startRandom"
-      >
+      <button class="app-button mt-3" type="button" :disabled="startingRandom" @click="startRandom">
         {{ startingRandom ? 'Запуск…' : 'Начать случайный экзамен' }}
       </button>
       <p v-if="randomError" class="mt-2 text-sm text-danger">{{ randomError }}</p>

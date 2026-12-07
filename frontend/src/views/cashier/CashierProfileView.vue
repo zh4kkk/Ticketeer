@@ -7,8 +7,8 @@ const auth = useAuthStore()
 <template>
   <section class="mx-auto max-w-3xl space-y-6">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">Личный кабинет</p>
-      <h1 class="mt-2 text-3xl font-bold text-ink">Профиль кассира</h1>
+      <p class="page-eyebrow">Личный кабинет</p>
+      <h1 class="page-title">Профиль кассира</h1>
       <p class="mt-2 text-muted">Подтверждённые данные вашей учётной записи.</p>
     </div>
 
@@ -36,14 +36,8 @@ const auth = useAuthStore()
     </dl>
 
     <div class="flex flex-wrap gap-3">
-      <RouterLink
-        class="rounded-app bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-        :to="{ name: 'cashier-history' }"
-        >История попыток</RouterLink
-      >
-      <RouterLink
-        class="rounded-app border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
-        :to="{ name: 'cashier-statistics' }"
+      <RouterLink class="app-button" :to="{ name: 'cashier-history' }">История попыток</RouterLink>
+      <RouterLink class="app-button-secondary" :to="{ name: 'cashier-statistics' }"
         >Моя статистика</RouterLink
       >
     </div>

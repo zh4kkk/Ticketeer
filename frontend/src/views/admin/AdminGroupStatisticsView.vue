@@ -79,7 +79,7 @@ onBeforeUnmount(() => {
         :to="{ name: 'admin-statistics' }"
         >← К общей статистике</RouterLink
       >
-      <h1 class="mt-2 text-3xl font-bold">
+      <h1 class="page-title">
         {{ group ? `Статистика группы «${group.name}»` : 'Статистика группы' }}
       </h1>
     </div>

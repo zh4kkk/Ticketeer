@@ -115,8 +115,8 @@ onBeforeUnmount(() => {
 <template>
   <section class="mx-auto max-w-2xl space-y-6">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">Практика</p>
-      <h1 class="mt-2 text-3xl font-bold text-ink">Случайная тренировка</h1>
+      <p class="page-eyebrow">Практика</p>
+      <h1 class="page-title">Случайная тренировка</h1>
       <p class="mt-2 text-muted">Выберите тему и количество вопросов для новой тренировки.</p>
     </div>
     <LoadingState v-if="loading" />
