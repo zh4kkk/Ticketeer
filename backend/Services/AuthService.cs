@@ -17,7 +17,8 @@ public sealed class AuthService(AppDbContext db, JwtOptions jwtOptions)
         var normalizedLogin = UserService.NormalizeLogin(request.Login);
         var user = await db.Users.SingleOrDefaultAsync(x => x.NormalizedLogin == normalizedLogin, cancellationToken);
 
-        if (user is null || !user.IsActive || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+        if (user is null || !user.IsActive || !UserService.IsPasswordWithinBcryptLimit(request.Password) ||
+            !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
         {
             return null;
         }

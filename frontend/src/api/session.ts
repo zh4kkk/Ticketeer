@@ -92,3 +92,11 @@ export function clearSession(): void {
 export function isSessionExpiryValid(expiresAt: string): boolean {
   return Number.isFinite(Date.parse(expiresAt))
 }
+
+export function sessionDurationMilliseconds(expiresAt: string, serverTime: string): number | null {
+  const expiration = Date.parse(expiresAt)
+  const synchronizedServerTime = Date.parse(serverTime)
+  return Number.isFinite(expiration) && Number.isFinite(synchronizedServerTime)
+    ? Math.max(0, expiration - synchronizedServerTime)
+    : null
+}

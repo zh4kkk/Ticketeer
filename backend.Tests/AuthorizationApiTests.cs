@@ -109,6 +109,23 @@ public sealed class AuthorizationApiTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Login_PasswordOverBcryptByteLimit_DoesNotCauseServerError()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var database = await PostgresTestDatabase.CreateAsync(cancellationToken);
+        await SeedAsync(database, cancellationToken);
+        await using var factory = new TestApplicationFactory(database.ConnectionString);
+        var client = factory.CreateClient();
+
+        foreach (var password in new[] { new string('x', 73), new string('я', 40) })
+        {
+            var response = await client.PostAsJsonAsync(
+                "/api/auth/login", new LoginRequest { Login = "cashier", Password = password }, cancellationToken);
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        }
+    }
+
     private static async Task<LoginResponse?> LoginAsync(
         HttpClient client,
         string login,

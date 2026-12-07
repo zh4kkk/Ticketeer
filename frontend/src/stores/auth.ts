@@ -7,6 +7,7 @@ import {
   isSessionExpiryValid,
   readSession,
   SessionStorageError,
+  sessionDurationMilliseconds,
   setSessionGeneration,
   writeSession,
 } from '@/api/session'
@@ -65,13 +66,12 @@ export const useAuthStore = defineStore('auth', () => {
 
   function scheduleExpiry(sessionGeneration: number, value: string, serverTime: string): void {
     clearExpiryTimer()
-    const timestamp = Date.parse(value)
-    const synchronizedServerTime = Date.parse(serverTime)
-    if (!Number.isFinite(timestamp) || !Number.isFinite(synchronizedServerTime)) {
+    const duration = sessionDurationMilliseconds(value, serverTime)
+    if (duration === null) {
       endSession('expired')
       return
     }
-    const deadline = performance.now() + Math.max(0, timestamp - synchronizedServerTime)
+    const deadline = performance.now() + duration
     const scheduleNext = (): void => {
       if (sessionGeneration !== generation) return
       const remaining = deadline - performance.now()

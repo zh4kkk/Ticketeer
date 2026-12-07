@@ -172,11 +172,14 @@ public sealed class UserService(AppDbContext db)
             throw new ValidationException("Password must contain at least 8 characters.");
         }
 
-        if (Encoding.UTF8.GetByteCount(password) > 72)
+        if (!IsPasswordWithinBcryptLimit(password))
         {
             throw new ValidationException("Password cannot exceed 72 UTF-8 bytes because of BCrypt limits.");
         }
     }
+
+    public static bool IsPasswordWithinBcryptLimit(string password) =>
+        Encoding.UTF8.GetByteCount(password) <= 72;
 
     public static void ValidateFullName(string fullName)
     {

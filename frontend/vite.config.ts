@@ -9,8 +9,7 @@ import UnoCSS from 'unocss/vite'
 export default defineConfig({
   plugins: [
     vue(),
-    vueDevTools(),
-    UnoCSS(),
+    ...(process.env.VITEST ? [] : [vueDevTools(), UnoCSS()]),
   ],
   resolve: {
     alias: {

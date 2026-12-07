@@ -11,6 +11,7 @@ import type { AttemptQuestionResponse, AttemptResponse } from '@/types/attempts'
 import { AttemptKindValue, AttemptSourceValue, AttemptStatusValue } from '@/types/attempts'
 import { historyQuery, parsePositiveInt } from '@/utils/routeQuery'
 import { getSessionGeneration } from '@/api/session'
+import { examRemainingSeconds, synchronizeExamTimer } from '@/utils/examTimer'
 
 const route = useRoute()
 const router = useRouter()
@@ -54,9 +55,9 @@ const answeredCount = computed(
 const remainingSeconds = computed(() =>
   synchronizedRemainingMs.value === null
     ? null
-    : Math.max(
-        0,
-        Math.ceil((synchronizedRemainingMs.value - (monotonicNow.value - synchronizedAt)) / 1000),
+    : examRemainingSeconds(
+        { remainingMilliseconds: synchronizedRemainingMs.value, synchronizedAt },
+        monotonicNow.value,
       ),
 )
 const formattedRemaining = computed(() => {
@@ -70,8 +71,7 @@ const canAnswer = computed(
     !isFinished.value &&
     phase.value === 'ready' &&
     !!currentQuestion.value &&
-    !currentQuestion.value.answeredAt &&
-    remainingSeconds.value !== 0,
+    !currentQuestion.value.answeredAt,
 )
 const loading = computed(() => phase.value === 'loading')
 const submitting = computed(() => phase.value === 'submitting')
@@ -99,11 +99,7 @@ function isCurrent(life: number, value: number, session: number): boolean {
   )
 }
 
-function applyAttempt(
-  response: AttemptResponse,
-  preferredQuestionId?: number,
-  roundTripMilliseconds = 0,
-): void {
+function applyAttempt(response: AttemptResponse, preferredQuestionId?: number): void {
   if (response.status !== AttemptStatusValue.InProgress) {
     clearTimeoutRetry()
     syncAfterPost = false
@@ -119,18 +115,18 @@ function applyAttempt(
   else currentIndex.value = Math.min(currentIndex.value, Math.max(0, response.questions.length - 1))
   const selected = response.questions[currentIndex.value]
   if (selected?.answeredAt || selectedOption.value === null || !selected) syncSelection()
-  synchronizedAt = performance.now()
+  const synchronized =
+    response.timeLimitSeconds === null
+      ? null
+      : synchronizeExamTimer(
+          response.startedAt,
+          response.timeLimitSeconds,
+          response.serverTime,
+          performance.now(),
+        )
+  synchronizedAt = synchronized?.synchronizedAt ?? performance.now()
   monotonicNow.value = synchronizedAt
-  if (response.timeLimitSeconds === null) {
-    synchronizedRemainingMs.value = null
-  } else {
-    const deadline = Date.parse(response.startedAt) + response.timeLimitSeconds * 1000
-    const serverTime = Date.parse(response.serverTime)
-    synchronizedRemainingMs.value =
-      Number.isFinite(deadline) && Number.isFinite(serverTime)
-        ? Math.max(0, deadline - serverTime - Math.max(0, roundTripMilliseconds) / 2)
-        : 0
-  }
+  synchronizedRemainingMs.value = synchronized?.remainingMilliseconds ?? null
   updateTimer()
 }
 
@@ -161,11 +157,9 @@ async function readAttempt(background = false, reason: SyncReason | null = null)
   readController = currentController
   activeRead = (async () => {
     try {
-      const requestStartedAt = performance.now()
       const response = await getAttempt(value, currentController.signal)
-      const roundTripMilliseconds = performance.now() - requestStartedAt
       if (!isCurrent(life, value, operationSession) || operationId !== readId) return false
-      applyAttempt(response, undefined, roundTripMilliseconds)
+      applyAttempt(response)
       if (!background) error.value = ''
       if (
         response.status !== AttemptStatusValue.InProgress ||
@@ -288,12 +282,6 @@ async function submit(): Promise<void> {
   )
     return
   if (!question.options.some((option) => option.position === selectedOption.value)) return
-  if (isExam.value && remainingSeconds.value === 0) {
-    phase.value = 'requiresSync'
-    syncReason.value = 'timeout'
-    await synchronize('timeout')
-    return
-  }
   phase.value = 'submitting'
   submitError.value = ''
   syncMessage.value = ''
@@ -302,13 +290,11 @@ async function submit(): Promise<void> {
   pendingQuestionId = questionId
   const operationSession = getSessionGeneration()
   try {
-    const requestStartedAt = performance.now()
     const response = await submitAttemptAnswer(value, questionId, {
       selectedOptionPosition: submittedPosition,
     })
-    const roundTripMilliseconds = performance.now() - requestStartedAt
     if (!isCurrent(life, value, operationSession)) return
-    applyAttempt(response, questionId, roundTripMilliseconds)
+    applyAttempt(response, questionId)
     pendingQuestionId = null
     phase.value = 'ready'
     if (!syncAfterPost) syncReason.value = null

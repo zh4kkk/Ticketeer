@@ -92,7 +92,12 @@ async function startTraining(): Promise<void> {
       return
     await router.push({ name: 'cashier-attempt', params: { id: response.id } })
   } catch (e) {
-    if (destroyed || operation !== startRequestId || operationSession !== getSessionGeneration())
+    if (
+      destroyed ||
+      operation !== startRequestId ||
+      operationSession !== getSessionGeneration() ||
+      id() !== ticketId
+    )
       return
     startUncertain.value = isUncertainMutationError(e)
     startError.value = startUncertain.value
